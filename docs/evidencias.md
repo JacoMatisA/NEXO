@@ -43,10 +43,12 @@ Pendiente: nada pendiente para este modulo
 
 ## Módulo 3 · Spread y rest
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo:packages/dominio/reclutar.ts (reclutar, sumarCreditos) y labs/vite/src/App.tsx (App, estado equipo, onReclutar)
+Prueba o captura: Las pruebas de reclutar y sumarCreditos pasaron en la plataforma.
+ En App.tsx el contador del encabezado sube hasta 4 al reclutar distintos héroes y pulsar dos veces el mismo héroe no lo duplica.
+  npm run typecheck y npm run build pasaron sin errores.
+Qué aprendí: uso del spread operator para hacer copias de un array y rest para recibir una cantidad variable de argumentos.
+Pendiente: nada pendiente para este modulo 
 
 ## Módulo 3 · JavaScript moderno
 
