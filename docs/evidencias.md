@@ -71,10 +71,13 @@ Pendiente: nada pendiente para este modulo
 
 ## Módulo 4 · Hooks desde cero
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: labs/vite/src/useCatalogo.ts (useCatalogo), labs/vite/src/EquipoContext.tsx (equipoReducer, EquipoProvider, useEquipo) y labs/vite/src/App.tsx (App, Central, VistaCatalogo)
+Prueba o captura: Se sustituyó la carga directa de App.tsx por useCatalogo con estados cargando/error y botón de reintento.
+ Al desmontar VistaCatalogo con Slow 3G en DevTools Network la petición a /catalogo aparece como (canceled).
+  El reclutamiento y limpieza del equipo funcionan mediante equipoReducer con useReducer y Context.
+   npm run typecheck y npm run build pasaron sin errores.
+Qué aprendí: Creación de custom hooks y limpieza de efectos con AbortController al desmontar componentes.
+Pendiente: nada pendiente para este modulo
 
 ## Módulo 5 · Gestión de estado global
 
