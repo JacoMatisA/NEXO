@@ -52,10 +52,12 @@ Pendiente: nada pendiente para este modulo
 
 ## Módulo 3 · JavaScript moderno
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: packages/dominio/etiqueta.ts (etiquetaMision), labs/vite/src/detalleMision.ts (obtenerDetalleMision) y labs/vite/src/App.tsx (App, etiqueta, abrirDetalleMision)
+Prueba o captura: Las pruebas de etiquetaMision pasaron.
+ En App.tsx se muestra "Apagón en el puerto · Presupuesto: 0 créditos" y al pulsar "Ver detalle de misión" se carga el módulo dinámicamente.
+  npm run typecheck y npm run build pasaron sin errores.
+Qué aprendí: Separación en módulos ES, destructuring seguro sobre mision ?? {}, diferencia entre nullish coalescing (??) y || para conservar valores falsy válido, optional chaining (?.) e import dinámico para dividir código y cargarlo bajo demanda.
+Pendiente: nada pendiente para este modulo 
 
 ## Módulo 3 · Funciones síncronas y asíncronas
 

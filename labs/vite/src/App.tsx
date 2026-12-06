@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { validarCatalogo } from "../../../packages/dominio/esquemas";
+import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
@@ -13,6 +14,7 @@ export function App() {
   const [seleccionado, setSeleccionado] = useState<Heroe | null>(null);
   const [busqueda, setBusqueda] = useState("");
   const [equipo, setEquipo] = useState<Heroe[]>([]);
+  const [detalleMision, setDetalleMision] = useState<string | null>(null);
   const onReclutar = (heroe: Heroe) => {
     setSeleccionado(heroe);
     setEquipo(actual => reclutar(actual, heroe));
@@ -36,8 +38,21 @@ export function App() {
   const visibles = filtrarHeroes(heroes, busqueda);
   const resumen = resumirEquipo(heroes.slice(0, 3));
   const totalCreditos = sumarCreditos(...equipo.map(h => h.coste));
+  const etiqueta = etiquetaMision({ nombre: "Apagón en el puerto", presupuesto: 0 });
+  async function abrirDetalleMision() {
+    const { obtenerDetalleMision } = await import("./detalleMision");
+    setDetalleMision(obtenerDetalleMision(etiqueta.nombre));
+  }
   return <main>
-    <header><p>RETO 04 / MI LABORATORIO</p><h1>NEXO · Central</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p><p>Equipo: {equipo.length} / 4 · {totalCreditos} créditos</p></header>
+    <header>
+      <p>RETO 04 / MI LABORATORIO</p>
+      <h1>NEXO · Central</h1>
+      <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
+      <p>Misión: {etiqueta.nombre} · Presupuesto: {etiqueta.presupuesto} créditos</p>
+      <button onClick={abrirDetalleMision}>Ver detalle de misión</button>
+      {detalleMision && <p>{detalleMision}</p>}
+      <p>Equipo: {equipo.length} / 4 · {totalCreditos} créditos</p>
+    </header>
     {carga.estado === "cargando" ? <p role="status">Buscando héroes…</p> : carga.estado === "error" ? <div role="alert"><p>{carga.mensaje}</p><button onClick={() => setIntento(n => n + 1)}>Reintentar</button></div> : <>
       <h2>{visibles.length} héroes disponibles</h2>
       <p>{resumen.coste} créditos · {resumen.potencia} de potencia</p>
