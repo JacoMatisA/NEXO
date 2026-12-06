@@ -10,6 +10,35 @@ import { useCatalogo } from "./useCatalogo";
 
 const API_URL = import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
 
+function VistaFormacion({ heroes }: { heroes: Heroe[] }) {
+  const { ids, dispatch } = useEquipo();
+  const integrantes = heroes.filter(h => ids.includes(h.id));
+  const resumen = resumirEquipo(integrantes);
+  const totalCreditos = sumarCreditos(...integrantes.map(h => h.coste));
+
+  return (
+    <section>
+      <h2>Formación ({integrantes.length} / 4)</h2>
+      <p>{totalCreditos} créditos · {resumen.potencia} de potencia</p>
+      {integrantes.length === 0 ? (
+        <p>Aún no has reclutado héroes.</p>
+      ) : (
+        <>
+          <ul>
+            {integrantes.map(heroe => (
+              <li key={heroe.id}>
+                {heroe.nombre} ({heroe.rol} · {heroe.coste} créditos){" "}
+                <button onClick={() => dispatch({ tipo: "retirar", id: heroe.id })}>Retirar</button>
+              </li>
+            ))}
+          </ul>
+          <button onClick={() => dispatch({ tipo: "vaciar" })}>Vaciar equipo</button>
+        </>
+      )}
+    </section>
+  );
+}
+
 function VistaCatalogo() {
   const { heroes, cargando, error, reintentar } = useCatalogo(API_URL + "/catalogo");
   const { dispatch } = useEquipo();
@@ -18,11 +47,10 @@ function VistaCatalogo() {
 
   const onReclutar = (heroe: Heroe) => {
     setSeleccionado(heroe);
-    dispatch({ tipo: "reclutar", heroe });
+    dispatch({ tipo: "añadir", id: heroe.id });
   };
 
   const visibles = filtrarHeroes(heroes, busqueda);
-  const resumen = resumirEquipo(heroes.slice(0, 3));
 
   if (cargando) return <p role="status">Buscando héroes…</p>;
   if (error) {
@@ -35,8 +63,8 @@ function VistaCatalogo() {
   }
 
   return <>
+    <VistaFormacion heroes={heroes} />
     <h2>{visibles.length} héroes disponibles</h2>
-    <p>{resumen.coste} créditos · {resumen.potencia} de potencia</p>
     <button onClick={reintentar}>Recargar catálogo</button>
     <input type="search" placeholder="Buscar héroe..." value={busqueda} onChange={e => setBusqueda(e.target.value)} />
     {seleccionado && <p>Héroe seleccionado: {seleccionado.nombre}</p>}
@@ -45,11 +73,10 @@ function VistaCatalogo() {
 }
 
 function Central() {
-  const { equipo, dispatch } = useEquipo();
+  const { ids } = useEquipo();
   const [mostrarCatalogo, setMostrarCatalogo] = useState(true);
   const [detalleMision, setDetalleMision] = useState<string | null>(null);
 
-  const totalCreditos = sumarCreditos(...equipo.map(h => h.coste));
   const etiqueta = etiquetaMision({ nombre: "Apagón en el puerto", presupuesto: 0 });
 
   async function abrirDetalleMision() {
@@ -65,8 +92,7 @@ function Central() {
       <p>Misión: {etiqueta.nombre} · Presupuesto: {etiqueta.presupuesto} créditos</p>
       <button onClick={abrirDetalleMision}>Ver detalle de misión</button>
       {detalleMision && <p>{detalleMision}</p>}
-      <p>Equipo: {equipo.length} / 4 · {totalCreditos} créditos</p>
-      {equipo.length > 0 && <button onClick={() => dispatch({ tipo: "limpiar" })}>Limpiar equipo</button>}
+      <p>Equipo: {ids.length} / 4</p>
       <button onClick={() => setMostrarCatalogo(v => !v)}>
         {mostrarCatalogo ? "Ocultar catálogo" : "Mostrar catálogo"}
       </button>

@@ -81,10 +81,12 @@ Pendiente: nada pendiente para este modulo
 
 ## Módulo 5 · Gestión de estado global
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo:packages/dominio/equipoReducer.ts (equipoReducer, Accion), labs/vite/src/EquipoContext.tsx (EquipoProvider, useEquipo) y labs/vite/src/App.tsx (VistaCatalogo, VistaFormacion, Central)
+Prueba o captura: Las pruebas de equipoReducer pasaron, añade y retira IDs sin mutación, rechaza duplicados y el quinto ID, y vacía el equipo.
+ En la interfaz, reclutar desde el catálogo y retirar/vaciar desde la formación se refleja al instante en ambas vistas y en el encabezado; recargar el catálogo conserva la consistencia porque Context solo guarda IDs.
+  npm run typecheck y npm run build pasaron sin errores.
+Qué aprendí: Separación entre estado remoto (useCatalogo) y estado global compartido en Context + useReducer guardando solo IDs y derivando los integrantes para evitar duplicar datos del servidor.
+Pendiente: nada pendiente para este modulo
 
 ## Módulo 5 · Formatos de intercambio
 
