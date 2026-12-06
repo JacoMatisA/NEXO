@@ -35,10 +35,11 @@ Pendiente: nada pendiente para este modulo
 
 ## Módulo 3 · Recorrer arrays y objetos
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: packages/dominio/resumir.ts (resumirEquipo) y labs/vite/src/App.tsx (App, resumen)
+Prueba o captura: Las pruebas de resumirEquipo pasaron.
+ En la interfaz de App.tsx se muestran los créditos y la potencia de los tres primeros héroes y npm run typecheck y npm run build pasaron sin errores.
+Qué aprendí: Uso de .reduce() para acumular totales, .map() y Set para obtener roles únicos sin duplicados, y .slice() para tomar subconjuntos sin mutar el array original.
+Pendiente: nada pendiente para este modulo
 
 ## Módulo 3 · Spread y rest
 
