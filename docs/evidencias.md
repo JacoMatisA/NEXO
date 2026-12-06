@@ -18,10 +18,11 @@ Pendiente: nada pendiente para este modulo
 
 ## Módulo 3 · TypeScript profundizado
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: tsconfig.json (strict: true), packages/dominio/estado.ts (EstadoCarga, esObjeto), packages/dominio/esquemas.ts (esquemaHeroe, esquemaCatalogo, validarCatalogo), labs/vite/src/fixtureInvalido.ts (catalogoInvalido) y labs/vite/src/App.tsx (App, probarFixtureInvalido)
+Prueba o captura:Se reemplazaron los estados separados por EstadoCarga<Heroe[]>. Al pulsar "Probar fixture inválido", validarCatalogo rechazó el catálogo y la UI mostró el mensaje de error; al pulsar "Reintentar" cargó de nuevo el catálogo válido.
+ npm run typecheck y npm run build pasaron sin errores
+Qué aprendí:Uso de uniones discriminadas y genéricos (EstadoCarga) para evitar estados inconsistentes, type guards (esObjeto) con unknown en lugar de any, validación en tiempo de ejecución con Zod.
+Pendiente: nada pendiente para este modulo
 
 ## Módulo 3 · Funciones flecha y anónimas
 
