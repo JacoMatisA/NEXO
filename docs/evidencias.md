@@ -26,10 +26,12 @@ Pendiente: nada pendiente para este modulo
 
 ## Módulo 3 · Funciones flecha y anónimas
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo:packages/dominio/filtrar.ts (filtrarHeroes) y labs/vite/src/App.tsx (App, estado busqueda, visibles)
+Prueba o captura: Las pruebas de filtrarHeroes funcionaron en el editor.
+ Al integrarlo en App.tsx con un input conectado a useState, escribir "bruma" muestra solo a Bruma y borrar el texto muestra todo el catálogo.
+  npm run typecheck y npm run build pasaron sin errores.
+Qué aprendí: uso de funciones flecha con metodos como .filter() y manejadores de eventos onChange, manteniendo texto normalizado con .toLocaleLowerCase() y .trim().
+Pendiente: nada pendiente para este modulo
 
 ## Módulo 3 · Recorrer arrays y objetos
 
