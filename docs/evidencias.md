@@ -11,10 +11,10 @@ Pendiente: nada pendiente de este modulo
 
 ## Módulo 4 · Primer proyecto React y Vite
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: labs/vite/src/TarjetaHeroe.tsx (TarjetaHeroe) y labs/vite/src/App.tsx (App, estado seleccionado)
+Prueba o captura:Al ejecutar el proyecto con Vite se renderizan las tarjetas del catálogo, al hacer clic en "Reclutar" se muestra el nombre del héroe seleccionado, al editar el título se actualiza con HMR y al ejecutar npm run build se generó correctamente la carpeta dist/ sin errores.
+Qué aprendí: Creación y uso de componentes reutilizables con props y manejo de useState
+Pendiente: nada pendiente para este modulo
 
 ## Módulo 3 · TypeScript profundizado
 
