@@ -1,222 +1,442 @@
 # Evidencias de NEXO
 
-Cada tema necesita implementación y prueba. Este archivo no es una calificación.
+Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el código, **cómo** se comprueba y **qué decidiste**. Todo corresponde a los commits entregados en el repositorio.
+
+---
 
 ## Módulo 3 · Gestores de paquetes
 
-Archivo y símbolo: package-lock.json y package.json
-Prueba o captura: Al ejecutan npm run dev corre sin problemas y ejecuta la base del catalogo del proyecto
-Qué aprendí: inicialización local del proyecto con npm run dev y creacion de los archivos necesarios para su estructura con npm install
-Pendiente: nada pendiente de este modulo
+**Requisito:** inicializar el entorno local del proyecto con dependencias reproducibles y scripts de desarrollo, verificación y compilación.
+
+**Dónde:**
+- `package.json` → scripts `dev`, `build`, `preview` y `typecheck`, más las dependencias (`react`, `react-dom`, `zod`, `typescript`, `vite`, `@vitejs/plugin-react`).
+- `package-lock.json` → lockfile generado con `npm install` que fija las versiones exactas instaladas.
+
+**Cómo se comprueba:**
+- `npm run dev` levanta el servidor local de Vite apuntando a `labs/vite/vite.config.ts` y carga la base del catálogo sin errores.
+- `npm run build` ejecuta `tsc --noEmit && vite build --config labs/vite/vite.config.ts` y genera `dist/` correctamente.
+
+**Decisión propia:** se mantuvo `package-lock.json` versionado en el repositorio y se usaron los scripts centralizados en el `package.json` raíz para ejecutar Vite y TypeScript sobre `labs/vite/` sin duplicar configuraciones. Commit `2510c96`.
+
+---
 
 ## Módulo 4 · Primer proyecto React y Vite
 
-Archivo y símbolo: labs/vite/src/TarjetaHeroe.tsx (TarjetaHeroe) y labs/vite/src/App.tsx (App, estado seleccionado)
-Prueba o captura:Al ejecutar el proyecto con Vite se renderizan las tarjetas del catálogo, al hacer clic en "Reclutar" se muestra el nombre del héroe seleccionado, al editar el título se actualiza con HMR y al ejecutar npm run build se generó correctamente la carpeta dist/ sin errores.
-Qué aprendí: Creación y uso de componentes reutilizables con props y manejo de useState
-Pendiente: nada pendiente para este modulo
+**Requisito:** crear el componente `TarjetaHeroe`, usarlo dentro del `.map()` del catálogo pasando `heroe` y `onReclutar`, mostrar el héroe seleccionado en pantalla, comprobar HMR cambiando el título y generar `dist/` con `build`.
+
+**Dónde:**
+- `labs/vite/src/TarjetaHeroe.tsx` → `TarjetaHeroe({ heroe, onReclutar })` muestra nombre, rol, coste y el botón `Reclutar`.
+- `labs/vite/src/App.tsx` → estado `seleccionado` (línea 45), título `<h1>NEXO · Central</h1>` (línea 90) y renderizado del catálogo con `<TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={onReclutar} />` (línea 71).
+
+**Cómo se comprueba:**
+- Al ejecutar `npm run dev`, se renderizan las tarjetas del catálogo y al pulsar **Reclutar** aparece `Héroe seleccionado: <nombre>`.
+- Al modificar el texto del `<h1>` en `App.tsx` con el servidor activo, Vite actualiza el título en vivo mediante HMR sin perder la selección actual.
+- `npm run build` pasa `tsc --noEmit` y genera `dist/index.html` y los assets en `dist/assets/`.
+
+**Decisión propia:** se añadió `key={heroe.id}` en el `.map()` y se tipó el estado `seleccionado` como `Heroe | null` para representar explícitamente el estado inicial sin selección y renderizar el aviso condicionalmente. Commit `3b237db` (PR `#1`, merge `34d2ef6`).
+
+---
 
 ## Módulo 3 · TypeScript profundizado
 
-Archivo y símbolo: tsconfig.json (strict: true), packages/dominio/estado.ts (EstadoCarga, esObjeto), packages/dominio/esquemas.ts (esquemaHeroe, esquemaCatalogo, validarCatalogo), labs/vite/src/fixtureInvalido.ts (catalogoInvalido) y labs/vite/src/App.tsx (App, probarFixtureInvalido)
-Prueba o captura:Se reemplazaron los estados separados por EstadoCarga<Heroe[]>. Al pulsar "Probar fixture inválido", validarCatalogo rechazó el catálogo y la UI mostró el mensaje de error; al pulsar "Reintentar" cargó de nuevo el catálogo válido.
- npm run typecheck y npm run build pasaron sin errores
-Qué aprendí:Uso de uniones discriminadas y genéricos (EstadoCarga) para evitar estados inconsistentes, type guards (esObjeto) con unknown en lugar de any, validación en tiempo de ejecución con Zod.
-Pendiente: nada pendiente para este modulo
+**Requisito:** activar `strict: true`, reemplazar los estados separados de carga por la unión discriminada genérica `EstadoCarga<Heroe[]>`, usar un type guard sin `any`, validar el catálogo en tiempo de ejecución con Zod (incluyendo `id`, `nombre`, `rol`, `coste` y estadísticas) y comprobar el rechazo con un fixture donde `coste` es texto.
+
+**Dónde:**
+- `tsconfig.json`, línea 12 → `"strict": true`.
+- `packages/dominio/estado.ts` → unión discriminada genérica `EstadoCarga<T>` y type guard `esObjeto(valor: unknown): valor is Record<string, unknown>`.
+- `packages/dominio/esquemas.ts` → `esquemaHeroe`, `esquemaCatalogo` y `validarCatalogo(datos: unknown): Heroe[]`.
+- `labs/vite/src/fixtureInvalido.ts` → `catalogoInvalido` con `coste: "100"` como texto para probar el rechazo.
+- `labs/vite/src/useCatalogo.ts` → usa `EstadoCarga<Heroe[]>` y llama a `validarCatalogo(datos)` sobre la respuesta de la API (originalmente implementado directamente en `App.tsx` en el commit `ab19629` y luego extraído al hook).
+
+**Cómo se comprueba:**
+- En el commit `ab19629`, al pulsar el botón temporal **Probar fixture inválido** (que pasaba `catalogoInvalido` con `coste: "100"` a `validarCatalogo`), Zod rechazó la entrada y la UI mostró el mensaje de error en `<div role="alert">`; al pulsar **Reintentar** se cargó nuevamente el catálogo válido.
+- `npm run typecheck` (`tsc --noEmit`) y `npm run build` pasan sin errores bajo `strict: true`.
+
+**Decisión propia:** separé la validación de Zod en `packages/dominio/esquemas.ts` usando `esObjeto` sobre `unknown` antes de ejecutar `safeParse` para evitar cualquier uso de `any` y devolver un mensaje detallado con el campo que falló. En el commit `2b9a76e` se retiró el botón temporal de prueba de `App.tsx` para mantener limpia la interfaz. Commit `ab19629` (PR `#2`, merge `4a41abf`).
+
+---
 
 ## Módulo 3 · Funciones flecha y anónimas
 
-Archivo y símbolo:packages/dominio/filtrar.ts (filtrarHeroes) y labs/vite/src/App.tsx (App, estado busqueda, visibles)
-Prueba o captura: Las pruebas de filtrarHeroes funcionaron en el editor.
- Al integrarlo en App.tsx con un input conectado a useState, escribir "bruma" muestra solo a Bruma y borrar el texto muestra todo el catálogo.
-  npm run typecheck y npm run build pasaron sin errores.
-Qué aprendí: uso de funciones flecha con metodos como .filter() y manejadores de eventos onChange, manteniendo texto normalizado con .toLocaleLowerCase() y .trim().
-Pendiente: nada pendiente para este modulo
+**Requisito:** implementar `filtrarHeroes(heroes, texto)` con función flecha sin distinguir mayúsculas ni minúsculas, pasar las pruebas del taller e integrarlo en `App.tsx` conectado a un `<input>` con `useState`.
+
+**Dónde:**
+- `packages/dominio/filtrar.ts` → `filtrarHeroes` normaliza `texto` con `.toLocaleLowerCase().trim()` y filtra con `.filter((heroe) => ...)`.
+- `labs/vite/src/App.tsx` → estado `busqueda` (línea 46), cálculo `const visibles = filtrarHeroes(heroes, busqueda)` (línea 53), `<input type="search">` con `onChange={e => setBusqueda(e.target.value)}` (línea 69) y renderizado con `visibles.map(...)` (línea 71).
+
+**Cómo se comprueba:**
+- Las pruebas automáticas de `filtrarHeroes` pasaron en el editor del taller.
+- En la app, escribir `BRUMA` o `bruma` deja visible únicamente a Bruma y actualiza el contador `visibles.length`; borrar el texto vuelve a mostrar todo el catálogo.
+- `npm run typecheck` y `npm run build` pasan sin errores.
+
+**Decisión propia:** en lugar de mantener un estado paralelo para la lista filtrada, derivé `visibles` directamente en cada render a partir de `heroes` y `busqueda`, aplicando `.trim()` para evitar que espacios accidentales vacíen el catálogo. Commit `2b9a76e` (PR `#3`, merge `203172d`).
+
+---
 
 ## Módulo 3 · Recorrer arrays y objetos
 
-Archivo y símbolo: packages/dominio/resumir.ts (resumirEquipo) y labs/vite/src/App.tsx (App, resumen)
-Prueba o captura: Las pruebas de resumirEquipo pasaron.
- En la interfaz de App.tsx se muestran los créditos y la potencia de los tres primeros héroes y npm run typecheck y npm run build pasaron sin errores.
-Qué aprendí: Uso de .reduce() para acumular totales, .map() y Set para obtener roles únicos sin duplicados, y .slice() para tomar subconjuntos sin mutar el array original.
-Pendiente: nada pendiente para este modulo
+**Requisito:** implementar `resumirEquipo(equipo)` sumando `coste` con `reduce`, calculando `potencia` como `Math.round` de la suma de `(fuerza + inteligencia + velocidad) / 3` redondeando solo al final, eliminando roles repetidos con `Set`, y mostrar el resumen en `App.tsx`.
+
+**Dónde:**
+- `packages/dominio/resumir.ts` → `resumirEquipo(equipo: Heroe[])` devuelve `{ coste, potencia, roles }`.
+- `labs/vite/src/App.tsx`, líneas 16 y 22 → `const resumen = resumirEquipo(integrantes)` y renderizado de créditos y potencia en `VistaFormacion` (inicialmente conectado con `heroes.slice(0, 3)` en el commit `caadad1`).
+
+**Cómo se comprueba:**
+- Las pruebas del taller validaron los tres casos: equipo vacío (`coste: 0`, `potencia: 0`), tres héroes (`coste: 90`, `potencia: 211`) y `roles` sin duplicados.
+- En la interfaz se muestran los créditos y la potencia calculados y `npm run typecheck` / `npm run build` pasan sin errores.
+
+**Decisión propia:** se aplicó `Math.round()` una sola vez al final del `reduce` de potencia para evitar errores de redondeo acumulado por héroe, y se usó `[...new Set(equipo.map(heroe => heroe.rol))]` para devolver roles únicos en un array sin mutar el equipo. Commit `caadad1` (PR `#4`, merge `2a60f8c`).
+
+---
 
 ## Módulo 3 · Spread y rest
 
-Archivo y símbolo:packages/dominio/reclutar.ts (reclutar, sumarCreditos) y labs/vite/src/App.tsx (App, estado equipo, onReclutar)
-Prueba o captura: Las pruebas de reclutar y sumarCreditos pasaron en la plataforma.
- En App.tsx el contador del encabezado sube hasta 4 al reclutar distintos héroes y pulsar dos veces el mismo héroe no lo duplica.
-  npm run typecheck y npm run build pasaron sin errores.
-Qué aprendí: uso del spread operator para hacer copias de un array y rest para recibir una cantidad variable de argumentos.
-Pendiente: nada pendiente para este modulo 
+**Requisito:** implementar `reclutar(equipo, heroe)` sin mutar el array (límite de 4 héroes y sin duplicados por `id`) y `sumarCreditos(...costes)` con parámetro rest, conectándolos a la interfaz en `App.tsx`.
+
+**Dónde:**
+- `packages/dominio/reclutar.ts` → `reclutar(equipo, heroe)` usa `[...equipo, heroe]` y `sumarCreditos(...costes: number[])` suma con `reduce`.
+- `labs/vite/src/App.tsx`, línea 17 → `const totalCreditos = sumarCreditos(...integrantes.map(h => h.coste))` mostrado en la formación (en los commits `a5d9a07` y `219e9c2` se conectaron tanto `reclutar` como `sumarCreditos` en el encabezado de `App.tsx`).
+
+**Cómo se comprueba:**
+- Las pruebas de `reclutar` y `sumarCreditos` pasaron en la plataforma del taller.
+- En la interfaz, el contador del equipo sube hasta un máximo de 4 héroes, pulsar dos veces el mismo héroe no lo duplica y el total de créditos se actualiza al sumar cada coste.
+- `npm run typecheck` y `npm run build` pasan sin errores.
+
+**Decisión propia:** además de mostrar `equipo.length` como pedía el paso base, conecté `sumarCreditos(...equipo.map(h => h.coste))` en la interfaz en el commit `219e9c2` para verificar visualmente el parámetro rest combinado con spread en ejecución real. Commits `a5d9a07` y `219e9c2` (PR `#5`, merge `0ff0d78`).
+
+---
 
 ## Módulo 3 · JavaScript moderno
 
-Archivo y símbolo: packages/dominio/etiqueta.ts (etiquetaMision), labs/vite/src/detalleMision.ts (obtenerDetalleMision) y labs/vite/src/App.tsx (App, etiqueta, abrirDetalleMision)
-Prueba o captura: Las pruebas de etiquetaMision pasaron.
- En App.tsx se muestra "Apagón en el puerto · Presupuesto: 0 créditos" y al pulsar "Ver detalle de misión" se carga el módulo dinámicamente.
-  npm run typecheck y npm run build pasaron sin errores.
-Qué aprendí: Separación en módulos ES, destructuring seguro sobre mision ?? {}, diferencia entre nullish coalescing (??) y || para conservar valores falsy válido, optional chaining (?.) e import dinámico para dividir código y cargarlo bajo demanda.
-Pendiente: nada pendiente para este modulo 
+**Requisito:** separar módulos ES, implementar `etiquetaMision` usando destructuring sobre `mision ?? {}` y nullish coalescing (`??`) para conservar presupuesto `0` y nombre vacío `""`, usar optional chaining (`?.`) y añadir un `import()` dinámico con propósito verificable para cargar el detalle de la misión al abrirlo.
+
+**Dónde:**
+- `packages/dominio/etiqueta.ts` → `etiquetaMision(mision?)` desestructura `mision ?? {}` y aplica `?? "Sin misión"` y `?? 100`.
+- `labs/vite/src/detalleMision.ts` → `obtenerDetalleMision(nombre)` usa optional chaining (`info?.descripcion`) y `??`.
+- `labs/vite/src/App.tsx`, líneas 80–85 y 92–94 → calcula `etiqueta = etiquetaMision({ nombre: "Apagón en el puerto", presupuesto: 0 })`, la muestra en `<header>` y carga `./detalleMision` bajo demanda con `await import("./detalleMision")` al pulsar **Ver detalle de misión**.
+
+**Cómo se comprueba:**
+- Las pruebas de `etiquetaMision` pasaron en el editor (sin misión devuelve `"Sin misión"` / `100`, conserva presupuesto `0` y conserva nombre vacío `""`).
+- En la app aparece `Misión: Apagón en el puerto · Presupuesto: 0 créditos` y al pulsar **Ver detalle de misión** se muestra la descripción cargada dinámicamente.
+- En `npm run build`, Vite genera un chunk independiente `dist/assets/detalleMision-*.js` (~0.29 kB), comprobando la división de código del import dinámico.
+
+**Decisión propia:** creé `labs/vite/src/detalleMision.ts` como módulo separado sin import estático en `App.tsx` precisamente para que Vite pudiera dividirlo en su propio chunk y hacer verificable el `import()` dinámico, y usé `??` en lugar de `||` porque `0` y `""` son valores válidos y no deben sustituirse. Commit `d8c6e2b` (PR `#6`, merge `dcec809`).
+
+---
 
 ## Módulo 3 · Funciones síncronas y asíncronas
 
-Archivo y símbolo: packages/dominio/cargar.ts (cargarJSON) y labs/vite/src/App.tsx (App, useEffect)
-Prueba o captura:Las pruebas de cargarJSON pasaron.
- En App.tsx el catálogo carga normalmente usando cargarJSON, una URL inexistente muestra el estado de error y la limpieza del efecto cancela peticiones en curso con controller.
-abort().
- npm run typecheck y npm run build pasaron sin errores.
-Qué aprendí: Uso de async/await con fetch, validación explícita de response.ok, cancelación de peticiones en vuelo con AbortController/AbortSignal y separación de la lógica de carga asíncrona.
-Pendiente: nada pendiente para este modulo
+**Requisito:** implementar `cargarJSON<T>(url, signal?)` con `async/await` comprobando `response.ok` y propagando `AbortSignal`, y sustituir `fetch` en `App.tsx` conservando el manejo de errores y la limpieza con `controller.abort()`.
+
+**Dónde:**
+- `packages/dominio/cargar.ts` → `cargarJSON<T>(url: string, signal?: AbortSignal): Promise<T>` valida `if (!response.ok) throw new Error(...)` y devuelve `(await response.json()) as T`.
+- `labs/vite/src/useCatalogo.ts`, líneas 14–22 → llama a `cargarJSON<unknown>(url, controller.signal)` y retorna `() => controller.abort()` (integrado primero en `App.tsx` en el commit `307dff3`).
+
+**Cómo se comprueba:**
+- Las pruebas del taller para `cargarJSON` pasaron los tres casos: devuelve JSON en respuesta `200`, rechaza respuestas `404` y propaga `signal` a `fetch`.
+- En la app, el catálogo carga normalmente; ante una URL inexistente se muestra el bloque de error con botón **Reintentar**; al desmontar el componente la limpieza cancela la petición.
+- `npm run typecheck` y `npm run build` pasan sin errores.
+
+**Decisión propia:** pasé `unknown` como parámetro genérico (`cargarJSON<unknown>`) al llamarlo en la app para mantener obligatoria la validación posterior con Zod (`validarCatalogo`), evitando confiar únicamente en el tipado estático de TypeScript para datos externos. Commit `307dff3`.
+
+---
 
 ## Módulo 4 · Hooks desde cero
 
-Archivo y símbolo: labs/vite/src/useCatalogo.ts (useCatalogo), labs/vite/src/EquipoContext.tsx (equipoReducer, EquipoProvider, useEquipo) y labs/vite/src/App.tsx (App, Central, VistaCatalogo)
-Prueba o captura: Se sustituyó la carga directa de App.tsx por useCatalogo con estados cargando/error y botón de reintento.
- Al desmontar VistaCatalogo con Slow 3G en DevTools Network la petición a /catalogo aparece como (canceled).
-  El reclutamiento y limpieza del equipo funcionan mediante equipoReducer con useReducer y Context.
-   npm run typecheck y npm run build pasaron sin errores.
-Qué aprendí: Creación de custom hooks y limpieza de efectos con AbortController al desmontar componentes.
-Pendiente: nada pendiente para este modulo
+**Requisito:** extraer la carga del catálogo a un hook propio (`useCatalogo`) con estado `cargando`, manejo de errores, botón de reintento y limpieza de efecto verificable en Network al desmontar el catálogo durante una petición lenta; conectar `equipoReducer` a `useReducer` y `Context`, sin memoización sin medición previa.
+
+**Dónde:**
+- `labs/vite/src/useCatalogo.ts` → hook propio `useCatalogo(url)` con `useState`, `useEffect`, `AbortController`, `cargando`, `error` y `reintentar`.
+- `labs/vite/src/EquipoContext.tsx` → `EquipoProvider` y `useEquipo` usando `useReducer` y `createContext`.
+- `labs/vite/src/App.tsx` → `Central` (botón **Ocultar catálogo / Mostrar catálogo**, líneas 96–98) y `VistaCatalogo` (consume `useCatalogo` y `useEquipo`, líneas 42–73).
+
+**Cómo se comprueba:**
+- Al ejecutar `npm run dev`, activar **Slow 3G** en DevTools → Network y pulsar **Mostrar catálogo** seguido de **Ocultar catálogo** antes de que responda la API, la petición `/catalogo` aparece con estado `(canceled)`.
+- Los estados de carga (`Buscando héroes…`), error con botón **Reintentar**, recarga de catálogo y reclutamiento funcionan correctamente.
+- `npm run typecheck` y `npm run build` pasan sin errores.
+
+**Decisión propia:** separé `VistaCatalogo` en un componente hijo controlado por `mostrarCatalogo` para poder desmontar limpiamente el hook y comprobar `controller.abort()` en Network; además no añadí `useMemo` ni `useCallback` porque el catálogo es pequeño y no hay un cuello de botella medido que justifique complejidad extra. Commit `e2008b4` (PR `#8`, merge `f517eab`).
+
+---
 
 ## Módulo 5 · Gestión de estado global
 
-Archivo y símbolo:packages/dominio/equipoReducer.ts (equipoReducer, Accion), labs/vite/src/EquipoContext.tsx (EquipoProvider, useEquipo) y labs/vite/src/App.tsx (VistaCatalogo, VistaFormacion, Central)
-Prueba o captura: Las pruebas de equipoReducer pasaron, añade y retira IDs sin mutación, rechaza duplicados y el quinto ID, y vacía el equipo.
- En la interfaz, reclutar desde el catálogo y retirar/vaciar desde la formación se refleja al instante en ambas vistas y en el encabezado; recargar el catálogo conserva la consistencia porque Context solo guarda IDs.
-  npm run typecheck y npm run build pasaron sin errores.
-Qué aprendí: Separación entre estado remoto (useCatalogo) y estado global compartido en Context + useReducer guardando solo IDs y derivando los integrantes para evitar duplicar datos del servidor.
-Pendiente: nada pendiente para este modulo
+**Requisito:** implementar `equipoReducer` sobre `number[]` (acciones `añadir`, `retirar` y `vaciar`, límite de 4 IDs distintos sin mutación), reemplazar el estado anterior del equipo sin duplicarlo, compartir el reducer mediante `Context` entre catálogo y formación, y derivar los integrantes con `heroes.filter(h => ids.includes(h.id))` sin almacenar una copia del catálogo remoto en Context.
+
+**Dónde:**
+- `packages/dominio/equipoReducer.ts` → `Accion` y `equipoReducer(estado: number[], accion: Accion): number[]`.
+- `labs/vite/src/EquipoContext.tsx` → `EquipoProvider` (`useReducer(equipoReducer, [])`) y `useEquipo()` exponiendo únicamente `{ ids, dispatch }`.
+- `labs/vite/src/App.tsx` → `VistaCatalogo` despacha `{ tipo: "añadir", id: heroe.id }` (línea 50), `VistaFormacion` deriva `const integrantes = heroes.filter(h => ids.includes(h.id))` (línea 15) y despacha `retirar` y `vaciar` (líneas 31 y 35), y `Central` muestra `ids.length` en el encabezado (línea 95).
+
+**Cómo se comprueba:**
+- Las pruebas del taller para `equipoReducer` pasaron los tres casos: añade y retira IDs sin mutación, rechaza duplicados y un quinto ID, y vacía el equipo devolviendo `[]`.
+- En la app, reclutar en `VistaCatalogo` y retirar o vaciar en `VistaFormacion` se refleja simultáneamente en ambas vistas y en el encabezado; al pulsar **Recargar catálogo**, la formación sigue consistente con los datos remotos recién cargados.
+- `npm run typecheck` y `npm run build` pasan sin errores.
+
+**Decisión propia:** reemplacé el reducer anterior basado en `Heroe[]` por `equipoReducer` basado únicamente en `number[]` para que `EquipoContext` no duplique objetos del catálogo remoto (`useCatalogo`). Así, toda actualización o recarga del servidor se refleja automáticamente al derivar `integrantes`. Commit `cd46bf9` (PR `#9`, merge `2a8530e`).
+
+---
 
 ## Módulo 5 · Formatos de intercambio
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 4 · Componentes UI modernos
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 3 · Testing frontend
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 4 · Meta-frameworks
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 4 · Arquitecturas de rendering
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 5 · Servicios web
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 5 · REST API
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 5 · Autenticación y autorización
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 5 · Formularios complejos
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 5 · APIs type-safe
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 5 · GraphQL
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 4 · Reactividad y signals
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 6 · WebAssembly
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 6 · Performance web
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 6 · Desarrollo asistido por IA
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 6 · CI/CD y DevOps
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 6 · Despliegue en producción
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**
+
+---
 
 ## Módulo 6 · Profesionalización frontend
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:**
+
+**Dónde:**
+-
+
+**Cómo se comprueba:**
+-
+
+**Decisión propia:**

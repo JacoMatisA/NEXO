@@ -29,14 +29,31 @@ Las pruebas del navegador cubren casos de funciones, no sustituyen TypeScript, i
 nexo-taller/
   labs/vite/          Laboratorio inicial, ya ejecutable
   packages/dominio/  Tipos y funciones compartidas
+  plantillas/web/    Esqueleto de apps/web: se copia en el paso 15
   apps/web/          Crear con Next.js en el paso 15
   labs/signals/      Crear en el paso 23
   wasm/              Crear en el paso 24
+  packages/estilos/  Sistema de tokens, pasos 30 a 36
   tests/             Añadir durante el taller
   docs/              Evidencias y decisiones
 ```
 
 No crees apps/web ni labs/signals con plantillas antes de ejecutar sus generadores. Después copia los archivos del paso. Los ZIP de avance incluyen un archivo actual y ejercicios aprobados; no sustituyen el repositorio local ni respaldan modificaciones hechas en VS Code.
+
+## API v1 y v2
+
+El laboratorio Vite (pasos 1 a 14) usa el catálogo v1, de solo lectura, con VITE_API_URL en .env. La app Next.js (paso 15 en adelante) usa la v2, con sesión, equipos, asignaciones y GraphQL, configurada con NEXT_PUBLIC_NEXO_API en apps/web/.env.local. Los héroes son los mismos en las dos.
+
+## Cuenta coordinadora
+
+Registra dos cuentas propias. Escribe a la docente desde tu correo institucional con el asunto «NEXO · cuenta coordinadora» y solo el alias de la segunda; nunca la clave. Detalle en /guias/nexo-api-estudiante.md.
+
+## Antes de entregar
+
+- Publica apps/web en Vercel: /guias/nexo-publicar-estudiante.md
+- Ejecuta la prueba de recorrido (playwright.config.ts y tests/e2e/recorrido.spec.ts): /guias/nexo-prueba-recorrido.md
+- Revisa docs/evidencias-ejemplo.md antes de completar docs/evidencias.md.
+- Practica con el simulacro de sustentación de la página del reto.
 
 ## Recursos
 
