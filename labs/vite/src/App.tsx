@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { cargarJSON } from "../../../packages/dominio/cargar";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { validarCatalogo } from "../../../packages/dominio/esquemas";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
@@ -21,10 +22,10 @@ export function App() {
   };
   useEffect(() => {
     const controller = new AbortController();
+    const url = import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
     setCarga({ estado: "cargando" });
-    fetch((import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo", { signal: controller.signal })
-      .then(r => { if (!r.ok) throw new Error("No pudimos cargar los héroes"); return r.json(); })
-      .then((datos: unknown) => {
+    cargarJSON<unknown>(url + "/catalogo", controller.signal)
+      .then(datos => {
         setCarga({ estado: "listo", datos: validarCatalogo(datos) });
       })
       .catch((e: unknown) => {

@@ -61,10 +61,13 @@ Pendiente: nada pendiente para este modulo
 
 ## Módulo 3 · Funciones síncronas y asíncronas
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: packages/dominio/cargar.ts (cargarJSON) y labs/vite/src/App.tsx (App, useEffect)
+Prueba o captura:Las pruebas de cargarJSON pasaron.
+ En App.tsx el catálogo carga normalmente usando cargarJSON, una URL inexistente muestra el estado de error y la limpieza del efecto cancela peticiones en curso con controller.
+abort().
+ npm run typecheck y npm run build pasaron sin errores.
+Qué aprendí: Uso de async/await con fetch, validación explícita de response.ok, cancelación de peticiones en vuelo con AbortController/AbortSignal y separación de la lógica de carga asíncrona.
+Pendiente: nada pendiente para este modulo
 
 ## Módulo 4 · Hooks desde cero
 
