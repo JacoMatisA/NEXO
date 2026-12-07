@@ -39,7 +39,7 @@ function parsearIds(texto: string): number[] {
 }
 
 export default function MisEquipos() {
-  const { sesion } = useSesion();
+  const { sesion, limpiarSesion } = useSesion();
   const [tokenManual, setTokenManual] = useState("");
   const token = sesion?.token ?? tokenManual.trim();
 
@@ -66,11 +66,14 @@ export default function MisEquipos() {
       setEquipos(eqs);
       setAsignaciones(asigs);
     } catch (e: unknown) {
+      if (e instanceof Error && "status" in e && (e as { status?: number }).status === 401) {
+        limpiarSesion();
+      }
       setError(formatearError(e));
     } finally {
       setCargando(false);
     }
-  }, [token]);
+  }, [token, limpiarSesion]);
 
   useEffect(() => {
     if (sesion?.token) {
@@ -90,6 +93,9 @@ export default function MisEquipos() {
       setAviso(mensajeExito);
       await recargarListas();
     } catch (e: unknown) {
+      if (e instanceof Error && "status" in e && (e as { status?: number }).status === 401) {
+        limpiarSesion();
+      }
       setError(formatearError(e));
     }
   }

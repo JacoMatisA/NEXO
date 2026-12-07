@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useEquipo } from "../context/equipo";
+import { useSesion } from "../context/sesion";
 import { crearEquipo, type Equipo } from "../lib/servicios";
 import { Pendiente } from "./Pendiente";
 
@@ -12,12 +13,14 @@ type Props = {
 // Panel lateral de la formación: el equipo actual, sus cifras y el botón para guardar.
 export function PanelEquipo({ misionId }: Props) {
   const { ids } = useEquipo();
+  const { sesion, limpiarSesion } = useSesion();
   const [nombre, setNombre] = useState("");
   const [integrantesTexto, setIntegrantesTexto] = useState("1, 2, 3");
-  const [token, setToken] = useState("");
+  const [tokenManual, setTokenManual] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
   const [creado, setCreado] = useState<Equipo | null>(null);
+  const token = sesion?.token ?? tokenManual.trim();
 
   async function enviarEquipo() {
     setGuardando(true);
@@ -31,14 +34,18 @@ export function PanelEquipo({ misionId }: Props) {
             .map((v) => Number(v.trim()))
             .filter((n) => Number.isInteger(n) && n > 0);
     try {
-      const equipo = await crearEquipo(token.trim(), {
+      const equipo = await crearEquipo(token, {
         nombre: nombre.trim(),
         integrantes,
       });
       setCreado(equipo);
     } catch (e: unknown) {
-      const status =
-        e instanceof Error && "status" in e ? ` (${(e as { status?: number }).status})` : "";
+      const statusNum =
+        e instanceof Error && "status" in e ? (e as { status?: number }).status : undefined;
+      if (statusNum === 401) {
+        limpiarSesion();
+      }
+      const status = statusNum ? ` (${statusNum})` : "";
       setError(`${e instanceof Error ? e.message : String(e)}${status}`);
     } finally {
       setGuardando(false);
@@ -81,15 +88,17 @@ export function PanelEquipo({ misionId }: Props) {
             />
           </label>
         )}
-        <label>
-          Token Bearer (temporal)
-          <input
-            type="password"
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-            placeholder="Pega tu token de sesión"
-          />
-        </label>
+        {!sesion && (
+          <label>
+            Token Bearer (temporal)
+            <input
+              type="password"
+              value={tokenManual}
+              onChange={(e) => setTokenManual(e.target.value)}
+              placeholder="Pega tu token de sesión"
+            />
+          </label>
+        )}
         <button type="submit" disabled={guardando}>
           {guardando ? "Guardando…" : "Guardar equipo"}
         </button>
