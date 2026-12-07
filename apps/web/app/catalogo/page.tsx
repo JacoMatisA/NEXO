@@ -1,35 +1,24 @@
-import { EnlaceHeroe } from "../../components/EnlaceHeroe";
+import { Suspense } from "react";
+import type { Heroe } from "../../../../packages/dominio/tipos";
 import { FiltrosCatalogo } from "../../components/FiltrosCatalogo";
-import { Pendiente } from "../../components/Pendiente";
+import { cargarCatalogoServidor } from "../../lib/catalogoServidor";
+import { API_NEXO } from "../../lib/config";
 
-const HEROES_ENLACE = [
-  { id: 1, nombre: "Bruma" },
-  { id: 37, nombre: "Raíz" },
-  { id: 73, nombre: "Órbita" },
-];
+export const dynamic = "force-dynamic";
 
-// Catálogo completo. Componente de servidor: carga los datos y pasa los héroes a un
-// componente cliente que filtra.
-export default function Catalogo() {
+// Catálogo completo. Componente de servidor (SSR): carga los datos en cada petición
+// con cache: "no-store" y pasa los héroes al componente cliente para filtrar.
+export default async function Catalogo() {
+  const datos = (await cargarCatalogoServidor(API_NEXO)) as { heroes?: Heroe[] };
+  const heroes = Array.isArray(datos?.heroes) ? datos.heroes : [];
+
   return (
     <main className="pagina">
       <p className="kicker">Arsenal de héroes</p>
       <h1>Catálogo</h1>
-      <FiltrosCatalogo />
-      <nav aria-label="Accesos rápidos de héroes">
-        <ul>
-          {HEROES_ENLACE.map((heroe) => (
-            <li key={heroe.id}>
-              <EnlaceHeroe heroe={heroe} />
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <Pendiente pasos={[16, 17, 25]} titulo="Lista de héroes">
-        Carga los 18 héroes (cargarCatalogoServidor o recorriendo las páginas con obtenerHeroes) y
-        dibuja {"heroes.map((heroe) => <TarjetaHeroe key={heroe.id} heroe={heroe} />)"}. Usa la caché
-        del paso 25 para no repetir peticiones.
-      </Pendiente>
+      <Suspense fallback={<p role="status">Cargando filtros…</p>}>
+        <FiltrosCatalogo heroes={heroes} />
+      </Suspense>
     </main>
   );
 }
