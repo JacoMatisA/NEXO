@@ -30,7 +30,7 @@ export function EstadoCatalogo(props: Props) {
 
   return (
     <div>
-      {props.heroes.map(heroe => (
+      {props.heroes.map((heroe) => (
         <button
           key={heroe.id}
           type="button"

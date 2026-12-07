@@ -8,5 +8,5 @@ export function reclutar(equipo: Heroe[], heroe: Heroe): Heroe[] {
 }
 
 export function sumarCreditos(...costes: number[]): number {
-  return costes.reduce((acum, item) => acum+item,0);
+  return costes.reduce((acum, item) => acum + item, 0);
 }

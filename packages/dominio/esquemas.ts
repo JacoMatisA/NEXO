@@ -32,7 +32,7 @@ export function validarCatalogo(datos: unknown): Heroe[] {
   const resultado = esquemaCatalogo.safeParse(datos);
   if (!resultado.success) {
     const detalle = resultado.error.issues
-      .map(i => `${i.path.join(".")}: ${i.message}`)
+      .map((i) => `${i.path.join(".")}: ${i.message}`)
       .join(" | ");
     throw new Error(`Catálogo inválido: ${detalle}`);
   }
