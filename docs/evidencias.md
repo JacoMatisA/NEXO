@@ -292,21 +292,26 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - `npm --prefix apps/web run build` (`next build`) marca `/info` como `○ (Static)` (SSG) y `/catalogo` como `ƒ (Dynamic)` (SSR).
 - En `cd apps/web && npm run dev`: al abrir `/catalogo` y revisar el HTML inicial (*Ver código fuente* o `curl`), los nombres, roles, costes y enlaces `/heroes/[id]` ya llegan renderizados desde el servidor; en el navegador se hidrata únicamente `FiltrosCatalogo` (y `Proveedores`) para filtrar en vivo sin volver a consultar la API.
 
-**Decisión propia:** se marcó `/catalogo` con `export const dynamic = "force-dynamic"` junto a `cache: "no-store"` para garantizar SSR real en cada petición y evitar prerenderizado estático con datos obsoletos, mientras `/info` se dejó 100 % estática (SSG) sin `"use client"`. Además se hizo `heroes = []` opcional en `FiltrosCatalogo` para no romper `app/formacion/[id]/page.tsx` mientras se completa en pasos posteriores. Commit `<pendiente>`.
+**Decisión propia:** se marcó `/catalogo` con `export const dynamic = "force-dynamic"` junto a `cache: "no-store"` para garantizar SSR real en cada petición y evitar prerenderizado estático con datos obsoletos, mientras `/info` se dejó 100 % estática (SSG) sin `"use client"`. Además se hizo `heroes = []` opcional en `FiltrosCatalogo` para no romper `app/formacion/[id]/page.tsx` mientras se completa en pasos posteriores. Commit `703898e`.
 
 ---
 
 ## Módulo 5 · Servicios web
 
-**Requisito:**
+**Requisito:** implementar `obtenerHeroes(pagina)` (`GET /heroes?pagina={pagina}`), `obtenerHeroe(id)` (`GET /heroes/{id}`) y `crearEquipo(token, datos)` (`POST /equipos` con `Content-Type: application/json` y `Authorization: Bearer <token>`) sobre `/api/nexo/v2`, propagando errores HTTP con mensaje de la API (`error.mensaje`) y `status` numérico y errores de red sin `status`, y conectarlos a catálogo, detalle y formulario con carga, error, reintento y resultado.
 
 **Dónde:**
--
+- `apps/web/lib/servicios.ts` → `Pagina<T>`, `EntradaEquipo`, `Equipo`, `leerError`, `obtenerHeroes(pagina)`, `obtenerHeroe(id)` y `crearEquipo(token, datos)` usando `API_NEXO` de `apps/web/lib/config.ts`.
+- `apps/web/app/catalogo/page.tsx` → recorre las páginas con `obtenerHeroes(pagina)` hasta que `next` es `null` y pasa todos los héroes a `<FiltrosCatalogo />`.
+- `apps/web/app/heroes/[id]/page.tsx` → llama a `obtenerHeroe(Number(id))`, muestra nombre, rol, coste y estadísticas (`Object.entries`), y llama `notFound()` ante un `404` o ID inválido.
+- `apps/web/components/PanelEquipo.tsx` → formulario conectado a `crearEquipo(token, datos)` con estados de carga (`Guardando…`), error (`role="alert"` + botón **Reintentar**) y resultado (`id`, `nombre`, `coste`, `potencia`), sin almacenar ningún token en el repositorio.
 
 **Cómo se comprueba:**
--
+- Las tres funciones en `servicios.ts` pasaron la validación del editor del taller (GET paginado conserva `count`, `next`, `previous` y `results`; GET detalle usa el ID recibido; POST envía `token` y `datos`, conserva `error.mensaje` y propaga errores HTTP y de red).
+- `npm --prefix apps/web run build` (`next build`) compiló sin errores de TypeScript y generó todas las rutas.
+- En `cd apps/web && npm run dev`: `/catalogo` carga los 18 héroes paginados desde `v2 /heroes?pagina=...`, `/heroes/1` muestra el expediente de `Voltaria`, `/heroes/9999` muestra `not-found.tsx`, y `/formacion/1` permite probar `crearEquipo` (401 sin token válido; 201 con token válido mostrando id, coste y potencia).
 
-**Decisión propia:**
+**Decisión propia:** se mantuvieron las tres funciones en `apps/web/lib/servicios.ts` de forma compacta usando `API_NEXO` centralizado y una función auxiliar `leerError` que soporta tanto `{ error: { mensaje } }` como mensajes planos, evitando duplicar lógica de manejo HTTP en cada servicio. Commit `<pendiente>`.
 
 ---
 

@@ -1,16 +1,26 @@
 import { Suspense } from "react";
 import type { Heroe } from "../../../../packages/dominio/tipos";
 import { FiltrosCatalogo } from "../../components/FiltrosCatalogo";
-import { cargarCatalogoServidor } from "../../lib/catalogoServidor";
-import { API_NEXO } from "../../lib/config";
+import { obtenerHeroes } from "../../lib/servicios";
 
 export const dynamic = "force-dynamic";
 
-// Catálogo completo. Componente de servidor (SSR): carga los datos en cada petición
-// con cache: "no-store" y pasa los héroes al componente cliente para filtrar.
+async function cargarTodosLosHeroes(): Promise<Heroe[]> {
+  const heroes: Heroe[] = [];
+  let pagina = 1;
+  while (true) {
+    const res = await obtenerHeroes(pagina);
+    heroes.push(...res.results);
+    if (!res.next) break;
+    pagina += 1;
+  }
+  return heroes;
+}
+
+// Catálogo completo. Componente de servidor (SSR): recorre las páginas con obtenerHeroes
+// y pasa los héroes al componente cliente para filtrar.
 export default async function Catalogo() {
-  const datos = (await cargarCatalogoServidor(API_NEXO)) as { heroes?: Heroe[] };
-  const heroes = Array.isArray(datos?.heroes) ? datos.heroes : [];
+  const heroes = await cargarTodosLosHeroes();
 
   return (
     <main className="pagina">
