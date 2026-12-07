@@ -250,21 +250,28 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - `npm run lint`, `npm run format:check` y `npm run typecheck` pasan sin errores.
 - Nota: el recorrido E2E de inicio de sesión, creación, persistencia y caso negativo de autorización con `@playwright/test` (ya instalado) se conectará al levantar la app Next.js con autenticación en los siguientes pasos.
 
-**Decisión propia:** se uso `Object.freeze` sobre el estado inicial en `tests/equipo.test.ts` para garantizar que cualquier mutación accidental (`push`/`splice`) falle de inmediato, se activó `jsdom` solo por directiva en `tests/EstadoCatalogo.test.tsx` para mantener veloces las pruebas de dominio en Node, y se agregó `"endOfLine": "auto"` en `.prettierrc` para evitar falsos positivos de CRLF/LF en Windows. Commit `<pendiente>`.
+**Decisión propia:** se uso `Object.freeze` sobre el estado inicial en `tests/equipo.test.ts` para garantizar que cualquier mutación accidental (`push`/`splice`) falle de inmediato, se activó `jsdom` solo por directiva en `tests/EstadoCatalogo.test.tsx` para mantener veloces las pruebas de dominio en Node, y se agregó `"endOfLine": "auto"` en `.prettierrc` para evitar falsos positivos de CRLF/LF en Windows. Commit `9375d77` (PR `#13`, merge `0ef3c63`).
 
 ---
 
 ## Módulo 4 · Meta-frameworks
 
-**Requisito:**
+**Requisito:** implementar `rutaHeroe(id)` (rechazando cero, negativos y decimales) y `EnlaceHeroe({ heroe })`, crear `apps/web` con Next.js App Router y el esqueleto de `plantillas/web/`, usar `EnlaceHeroe` en el catálogo, crear `loading.tsx`, `error.tsx` y `not-found.tsx`, comprobar navegación y recarga directa de `/heroes/[id]`, y registrar una decisión de arquitectura comparando Next.js con otra opción estudiada.
 
 **Dónde:**
--
+- `apps/web/components/EnlaceHeroe.tsx` → `rutaHeroe(id)` (valida entero positivo y retorna `/heroes/${id}`) y `EnlaceHeroe({ heroe })` usando `Link` de `next/link`.
+- `apps/web/app/catalogo/page.tsx` → renderiza `EnlaceHeroe` para navegar a `/heroes/[id]` conservando el marcador `<Pendiente>` de los pasos 16, 17 y 25.
+- `apps/web/app/heroes/[id]/page.tsx` → ruta dinámica que valida `id` con `rutaHeroe(Number(id))` y llama a `notFound()` de `next/navigation` si el ID no es válido.
+- `apps/web/app/layout.tsx`, `apps/web/app/loading.tsx`, `apps/web/app/error.tsx`, `apps/web/app/not-found.tsx` y `apps/web/app/heroes/[id]/not-found.tsx` → layout compartido y convenciones de carga (`role="status"`), error (`"use client"`, `role="alert"` + `reset`) y 404.
+- `apps/web/.env.example` y `apps/web/.env.local` → configuración de entorno para la app Next.js.
 
 **Cómo se comprueba:**
--
+- `rutaHeroe` y `EnlaceHeroe` pasaron la validación del editor del taller (distintos IDs, rechazo de cero/negativos/decimales y enlace con nombre y destino).
+- `npm --prefix apps/web run build` (`next build` con Next.js 16.5.0 Turbopack) compiló sin errores de TypeScript y generó las 8 rutas (`/`, `/catalogo`, `/heroes/[id]`, `/formacion/[id]`, `/equipos`, `/ingresar`, `/coordinacion` y `/_not-found`).
+- En `cd apps/web && npm run dev`: navegar desde `/catalogo` a `/heroes/73` y recargar directamente funciona; abrir `/heroes/0` o `/heroes/abc` muestra `apps/web/app/heroes/[id]/not-found.tsx`.
+- En la raíz del repo: `npm run lint`, `npm run format:check` y `npm run test` (12 de 12 en verde) siguen pasando sin errores tras ignorar `apps/` en `eslint.config.js` y `.prettierignore`.
 
-**Decisión propia:**
+**Decisión propia:** se eligió **Next.js (App Router)** frente a mantener una **SPA pura con Vite + React Router** porque NEXO requiere renderizado en servidor para catálogo y expedientes (`/heroes/[id]`), enrutamiento basado en archivos con convenciones nativas para `layout.tsx`, `loading.tsx`, `error.tsx` y `not-found.tsx`, y rutas dinámicas que responden correctamente al recargar directamente sin configuración extra de servidor. El costo es mayor complejidad inicial y separación servidor/cliente, pero simplifica los siguientes pasos de rendering, caché, autenticación y despliegue. Commit `<pendiente>`.
 
 ---
 
