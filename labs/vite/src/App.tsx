@@ -6,6 +6,7 @@ import { sumarCreditos } from "../../../packages/dominio/reclutar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { EquipoProvider, useEquipo } from "./EquipoContext";
+import { EstadoCatalogo } from "./EstadoCatalogo";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { useCatalogo } from "./useCatalogo";
 
@@ -41,15 +42,21 @@ function VistaFormacion({ heroes }: { heroes: Heroe[] }) {
 }
 
 function VistaCatalogo() {
-  const { heroes, cargando, error, reintentar } = useCatalogo(API_URL + "/catalogo");
+  const { carga, heroes, error, reintentar } = useCatalogo(API_URL + "/catalogo");
   const { dispatch } = useEquipo();
   const [seleccionado, setSeleccionado] = useState<Heroe | null>(null);
   const [busqueda, setBusqueda] = useState(() => new URLSearchParams(window.location.search).get("nombre") ?? "");
   const [rol, setRol] = useState(() => new URLSearchParams(window.location.search).get("rol") ?? "");
+  const [vistaCompacta, setVistaCompacta] = useState(false);
 
   const onReclutar = (heroe: Heroe) => {
     setSeleccionado(heroe);
     dispatch({ tipo: "añadir", id: heroe.id });
+  };
+
+  const onSeleccionar = (id: number) => {
+    const encontrado = heroes.find(h => h.id === id);
+    if (encontrado) onReclutar(encontrado);
   };
 
   const rolesDisponibles = [...new Set(heroes.map(h => h.rol))];
@@ -59,20 +66,25 @@ function VistaCatalogo() {
   const consulta = serializarFiltros(busqueda, rol);
   const enlace = `${window.location.pathname}?${consulta}`;
 
-  if (cargando) return <p role="status">Buscando héroes…</p>;
-  if (error) {
+  if (carga.estado !== "listo") {
     return (
-      <div role="alert">
-        <p>{error}</p>
-        <button onClick={reintentar}>Reintentar</button>
-      </div>
+      <EstadoCatalogo
+        estado={carga.estado}
+        heroes={[]}
+        error={error}
+        onReintentar={reintentar}
+        onSeleccionar={onSeleccionar}
+      />
     );
   }
 
   return <>
     <VistaFormacion heroes={heroes} />
     <h2>{visibles.length} héroes disponibles</h2>
-    <button onClick={reintentar}>Recargar catálogo</button>
+    <button type="button" onClick={reintentar}>Recargar catálogo</button>
+    <button type="button" onClick={() => setVistaCompacta(v => !v)}>
+      {vistaCompacta ? "Ver tarjetas" : "Vista compacta"}
+    </button>
     <input type="search" placeholder="Buscar héroe..." value={busqueda} onChange={e => setBusqueda(e.target.value)} />
     <select value={rol} onChange={e => setRol(e.target.value)}>
       <option value="">Todos los roles</option>
@@ -80,7 +92,16 @@ function VistaCatalogo() {
     </select>
     <a href={enlace}>Compartir filtros</a>
     {seleccionado && <p>Héroe seleccionado: {seleccionado.nombre}</p>}
-    <div className="catalogo">{visibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={onReclutar} />)}</div>
+    {vistaCompacta || visibles.length === 0 ? (
+      <EstadoCatalogo
+        estado="listo"
+        heroes={visibles}
+        onReintentar={reintentar}
+        onSeleccionar={onSeleccionar}
+      />
+    ) : (
+      <div className="catalogo">{visibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={onReclutar} />)}</div>
+    )}
   </>;
 }
 
