@@ -328,21 +328,27 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - `npm --prefix apps/web run build` (`next build`) compiló sin errores de TypeScript.
 - En `/equipos` con `npm run dev` (usando sesión o token temporal): se pueden crear, listar, consultar por ID, renombrar (`PATCH`), reemplazar (`PUT`) y eliminar (`DELETE`) equipos y asignaciones; tras cada escritura se vuelve a consultar `GET /equipos` y `GET /asignaciones`; intentar borrar un equipo asignado muestra el error `409`.
 
-**Decisión propia:** después de cada escritura (`POST`, `PUT`, `PATCH`, `DELETE`) se vuelve a consultar `listarEquipos` y `listarAsignaciones` en paralelo con `Promise.all` en lugar de mutar solo la lista local, porque el servidor recalcula `coste`, `potencia` y `roles` y así la UI siempre refleja el estado confirmado por la API. Commit `<pendiente>`.
+**Decisión propia:** después de cada escritura (`POST`, `PUT`, `PATCH`, `DELETE`) se vuelve a consultar `listarEquipos` y `listarAsignaciones` en paralelo con `Promise.all` en lugar de mutar solo la lista local, porque el servidor recalcula `coste`, `potencia` y `roles` y así la UI siempre refleja el estado confirmado por la API. Commit `4758cbd` (PR `#17`, merge `883382b`).
 
 ---
 
 ## Módulo 5 · Autenticación y autorización
 
-**Requisito:**
+**Requisito:** implementar `registrarUsuario(datos)` (`POST /auth/registro`), `iniciarSesion(datos)` (`POST /auth/login`), `obtenerUsuarioActual(token)` (`GET /auth/me`) y `cerrarSesion(token)` (`POST /auth/logout` devolviendo `undefined` sin leer JSON de `204`), conservar el token únicamente en memoria con `Context`, conectar registro, login y botón **Salir** con carga, errores y reintento ante fallo de red, y limpiar la sesión automáticamente ante un `401`.
 
 **Dónde:**
--
+- `apps/web/lib/auth.ts` → `Credenciales`, `registrarUsuario`, `iniciarSesion`, `obtenerUsuarioActual` y `cerrarSesion` usando `API_NEXO` y `leerError`.
+- `apps/web/context/sesion.tsx` → `SesionProveedor` y `useSesion()` mantienen el token únicamente en memoria (`useState`, sin `localStorage` ni cookies).
+- `apps/web/app/ingresar/page.tsx` → formulario de login y registro con etiquetas `Alias` y `Clave`, estado `Ingresando…`, validación con `obtenerUsuarioActual(token)`, `guardarSesion` y redirección a `/`.
+- `apps/web/components/Cabecera.tsx` → muestra `usuario (rol)`, habilita el enlace `Coordinación` solo si `rol === "coordinador"`, y conecta el botón **Salir** a `cerrarSesion(sesion.token)` con error y botón **Reintentar** ante fallo de red.
+- `apps/web/app/equipos/page.tsx` y `apps/web/components/PanelEquipo.tsx` → consumen `sesion.token` automáticamente y llaman a `limpiarSesion()` ante cualquier respuesta `401`.
 
 **Cómo se comprueba:**
--
+- Las cuatro funciones en `auth.ts` pasaron la validación del editor del taller (registro y login envían credenciales, `me` y `logout` envían `Bearer`, `204` sin JSON y rechazo HTTP/red).
+- `npm --prefix apps/web run build` (`next build`) compiló sin errores de TypeScript (`exit code 0`).
+- En la app (`cd apps/web && npm run dev`): registrar o iniciar sesión en `/ingresar` muestra el alias en la cabecera y carga automáticamente `/equipos`; pulsar **Salir** revoca el token (`204`) y limpia la sesión; si se activa *Offline* al pulsar **Salir**, muestra error con botón **Reintentar**; un token revocado o inválido recibe `401` y limpia la sesión.
 
-**Decisión propia:**
+**Decisión propia:** al iniciar sesión o registrarse se confirma el usuario con `obtenerUsuarioActual(sesion.token)` antes de guardar en Context y se mantiene el token exclusivamente en memoria (sin `localStorage` ni cookies) para reducir exposición a XSS; si `cerrarSesion` falla por red no se borra la sesión local hasta que el usuario reintente, mientras que un `401` sí limpia la sesión inmediatamente. Commit `<pendiente>`.
 
 ---
 
