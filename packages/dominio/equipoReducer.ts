@@ -11,7 +11,7 @@ export function equipoReducer(estado: number[], accion: Accion): number[] {
       }
       return [...estado, accion.id];
     case "retirar":
-      return estado.filter(id => id !== accion.id);
+      return estado.filter((id) => id !== accion.id);
     case "vaciar":
       return [];
   }

@@ -209,21 +209,28 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - En la app con `npm run dev`: en modo *Offline* muestra el error (`Failed to fetch`) con botón **Reintentar**; al filtrar sin coincidencias muestra `Sin héroes`; al pulsar **Vista compacta** muestra los botones por héroe accesibles con ratón y teclado (`Tab` + `Enter`/`Espacio`).
 - `npm run typecheck` y `npm run build` pasan sin errores.
 
-**Decisión propia:** se agregó un botón para alternar entre **Ver tarjetas** (`TarjetaHeroe`) y **Vista compacta** (`EstadoCatalogo`) de modo que los héroes no se dupliquen en pantalla y aun así se puedan comprobar los cuatro estados de `EstadoCatalogo` (carga, error, vacío y lista) en la interfaz real. Commit `<pendiente>`.
+**Decisión propia:** se agregó un botón para alternar entre **Ver tarjetas** (`TarjetaHeroe`) y **Vista compacta** (`EstadoCatalogo`) de modo que los héroes no se dupliquen en pantalla y aun así se puedan comprobar los cuatro estados de `EstadoCatalogo` (carga, error, vacío y lista) en la interfaz real. Commit `b8564fb` (PR `#11`, merge `cc0b5b4`).
 
 ---
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 
-**Requisito:**
+**Requisito:** configurar scripts completos en `package.json` (`dev`, `typecheck`, `lint`, `format:check`, `test` sin modo watch y `build` con comprobación de tipos), instalar y configurar ESLint, Prettier y Vitest, añadir alias de rutas, mantener `.env.example` sin secretos y evidenciar el flujo con Pull Request.
 
 **Dónde:**
--
+- `package.json` → los seis scripts requeridos (`dev`, `typecheck`, `lint`, `format:check`, `test`, `build`) más `preview`.
+- `eslint.config.js` → configuración flat de ESLint 10 con `@eslint/js` y `typescript-eslint`.
+- `.prettierrc` y `.prettierignore` → reglas y exclusiones de formato con Prettier.
+- `vitest.config.ts` y `tests/dominio.test.ts` → configuración de Vitest (excluyendo `tests/e2e/`) y 3 pruebas unitarias de dominio.
+- `labs/vite/vite.config.ts` y `tsconfig.json` → alias `@dominio/*` → `packages/dominio/*`, usado en `labs/vite/src/useCatalogo.ts`.
+- `.env.example` → define `VITE_API_URL` sin secretos.
 
 **Cómo se comprueba:**
--
+- El contrato de scripts en `package.json` pasó la validación del editor.
+- En local: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run test` (3 de 3 pruebas en verde en `tests/dominio.test.ts`, terminando sin modo watch) y `npm run build` pasan sin errores.
+- Flujo de ramas y revisión mediante Pull Request hacia `main`.
 
-**Decisión propia:**
+**Decisión propia:** se decidio excluir `plantillas/` y `tests/e2e/` en `eslint.config.js`, `.prettierignore` y `vitest.config.ts` para validar únicamente el código activo sin chocar con las pruebas E2E de Playwright; además se resolvio el alias `@dominio` en `labs/vite/vite.config.ts` usando `new URL("../../packages/dominio", import.meta.url)` en lugar de `node:url` para no requerir `@types/node`. Commit `<pendiente>`.
 
 ---
 

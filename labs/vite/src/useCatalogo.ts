@@ -1,23 +1,28 @@
 import { useEffect, useState } from "react";
-import { cargarJSON } from "../../../packages/dominio/cargar";
-import type { EstadoCarga } from "../../../packages/dominio/estado";
-import { validarCatalogo } from "../../../packages/dominio/esquemas";
-import type { Heroe } from "../../../packages/dominio/tipos";
+import { cargarJSON } from "@dominio/cargar";
+import type { EstadoCarga } from "@dominio/estado";
+import { validarCatalogo } from "@dominio/esquemas";
+import type { Heroe } from "@dominio/tipos";
 
 export function useCatalogo(url: string) {
-  const [carga, setCarga] = useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
+  const [carga, setCarga] = useState<EstadoCarga<Heroe[]>>({
+    estado: "cargando",
+  });
   const [intento, setIntento] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
     setCarga({ estado: "cargando" });
     cargarJSON<unknown>(url, controller.signal)
-      .then(datos => {
+      .then((datos) => {
         setCarga({ estado: "listo", datos: validarCatalogo(datos) });
       })
       .catch((e: unknown) => {
         if (!controller.signal.aborted) {
-          setCarga({ estado: "error", mensaje: e instanceof Error ? e.message : String(e) });
+          setCarga({
+            estado: "error",
+            mensaje: e instanceof Error ? e.message : String(e),
+          });
         }
       });
     return () => controller.abort();
@@ -28,6 +33,6 @@ export function useCatalogo(url: string) {
     heroes: carga.estado === "listo" ? carga.datos : [],
     cargando: carga.estado === "cargando",
     error: carga.estado === "error" ? carga.mensaje : "",
-    reintentar: () => setIntento(n => n + 1),
+    reintentar: () => setIntento((n) => n + 1),
   };
 }
