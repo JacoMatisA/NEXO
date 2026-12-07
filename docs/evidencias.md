@@ -230,21 +230,27 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - En local: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run test` (3 de 3 pruebas en verde en `tests/dominio.test.ts`, terminando sin modo watch) y `npm run build` pasan sin errores.
 - Flujo de ramas y revisión mediante Pull Request hacia `main`.
 
-**Decisión propia:** se decidio excluir `plantillas/` y `tests/e2e/` en `eslint.config.js`, `.prettierignore` y `vitest.config.ts` para validar únicamente el código activo sin chocar con las pruebas E2E de Playwright; además se resolvio el alias `@dominio` en `labs/vite/vite.config.ts` usando `new URL("../../packages/dominio", import.meta.url)` en lugar de `node:url` para no requerir `@types/node`. Commit `<pendiente>`.
+**Decisión propia:** se decidio excluir `plantillas/` y `tests/e2e/` en `eslint.config.js`, `.prettierignore` y `vitest.config.ts` para validar únicamente el código activo sin chocar con las pruebas E2E de Playwright; además se resolvio el alias `@dominio` en `labs/vite/vite.config.ts` usando `new URL("../../packages/dominio", import.meta.url)` en lugar de `node:url` para no requerir `@types/node`. Commit `5a2bcb9` (PR `#12`, merge `43c5c9e`).
 
 ---
 
 ## Módulo 3 · Testing frontend
 
-**Requisito:**
+**Requisito:** implementar `probarReducer(reducer)` para distinguir reducers válidos de versiones con errores (añadir, retirar, vaciar, duplicados, máximo cuatro y sin mutación), llevar los casos a `tests/equipo.test.ts` con Vitest contra `equipoReducer`, probar un componente con estados de carga y error con Testing Library, y dejar preparado Playwright para el recorrido E2E con autenticación en los módulos de Next.js.
 
 **Dónde:**
--
+- `tests/equipo.contrato.ts` → `probarReducer(reducer)` valida todas las reglas del reducer capturando errores y detectando mutaciones.
+- `tests/equipo.test.ts` → 5 pruebas unitarias contra `packages/dominio/equipoReducer.ts` usando `Object.freeze` para detectar mutaciones accidentales y validando el contrato con `probarReducer`.
+- `tests/EstadoCatalogo.test.tsx` → 4 pruebas de componente con `@testing-library/react`, `@testing-library/jest-dom` y `jsdom` cubriendo `cargando` (`role="status"`), `error` (`role="alert"` + `onReintentar`), estado vacío (`Sin héroes`) y selección (`onSeleccionar(37)`).
+- `vitest.config.ts` → ejecuta `tests/**/*.test.{ts,tsx}` excluyendo `tests/e2e/**`.
 
 **Cómo se comprueba:**
--
+- `probarReducer` pasó la validación del editor del taller frente a implementaciones correctas y defectuosas.
+- `npm test` (`vitest run`) → 3 archivos, **12 de 12 pruebas en verde** (`tests/equipo.test.ts`, `tests/dominio.test.ts` y `tests/EstadoCatalogo.test.tsx`).
+- `npm run lint`, `npm run format:check` y `npm run typecheck` pasan sin errores.
+- Nota: el recorrido E2E de inicio de sesión, creación, persistencia y caso negativo de autorización con `@playwright/test` (ya instalado) se conectará al levantar la app Next.js con autenticación en los siguientes pasos.
 
-**Decisión propia:**
+**Decisión propia:** se uso `Object.freeze` sobre el estado inicial en `tests/equipo.test.ts` para garantizar que cualquier mutación accidental (`push`/`splice`) falle de inmediato, se activó `jsdom` solo por directiva en `tests/EstadoCatalogo.test.tsx` para mantener veloces las pruebas de dominio en Node, y se agregó `"endOfLine": "auto"` en `.prettierrc` para evitar falsos positivos de CRLF/LF en Windows. Commit `<pendiente>`.
 
 ---
 
