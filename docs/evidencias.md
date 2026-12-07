@@ -191,21 +191,25 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - En la app, al filtrar por nombre y rol y abrir <a href={enlace}>Compartir filtros</a> (o recargar con ?nombre=...&rol=...), los filtros se restauran automáticamente desde location.search.
 - npm run typecheck y npm run build pasan sin errores.
 
-**Decisión propia:** se usó URLSearchParams tanto para serializar (serializarFiltros) como para leer window.location.search al inicializar useState, evitando concatenación manual que rompe caracteres como &, espacios o tildes. Para recursos estructurados se usa JSON validado con Zod (porque JSON no valida tipos por sí solo), y URLSearchParams se limita a texto plano corto en la URL. Commit
+**Decisión propia:** se usó URLSearchParams tanto para serializar (serializarFiltros) como para leer window.location.search al inicializar useState, evitando concatenación manual que rompe caracteres como &, espacios o tildes. Para recursos estructurados se usa JSON validado con Zod (porque JSON no valida tipos por sí solo), y URLSearchParams se limita a texto plano corto en la URL. Commit `1253755` (PR `#10`, merge `b03ffcf`).
 
 ---
 
 ## Módulo 4 · Componentes UI modernos
 
-**Requisito:**
+**Requisito:** implementar el componente reutilizable `EstadoCatalogo` con estados accesibles de carga (`role="status"`), error (`role="alert"` + botón `Reintentar`), vacío (`Sin héroes`) y lista de botones por héroe con callback `onSeleccionar(id)`, integrarlo en `App.tsx`, comprobar interacción con ratón y teclado, y verificar foco visible, contraste y diseño adaptable.
 
 **Dónde:**
--
+- `labs/vite/src/EstadoCatalogo.tsx` → `Props` y `EstadoCatalogo(props)` con las ramas `cargando`, `error`, lista vacía (`Sin héroes`) y botones por héroe.
+- `labs/vite/src/App.tsx` → `onSeleccionar(id)`, estado `vistaCompacta` y renderizado de `<EstadoCatalogo />` para carga, error, estado vacío y vista compacta alternable con `<TarjetaHeroe />`.
+- `labs/vite/src/style.css` → foco visible (`button:focus-visible`), contraste y grid adaptable (`.catalogo`).
 
 **Cómo se comprueba:**
--
+- Las pruebas automáticas de `EstadoCatalogo` pasaron en el editor (carga y error accesibles, lista vacía y nombres recibidos, y callbacks `onReintentar` y `onSeleccionar(id)`).
+- En la app con `npm run dev`: en modo *Offline* muestra el error (`Failed to fetch`) con botón **Reintentar**; al filtrar sin coincidencias muestra `Sin héroes`; al pulsar **Vista compacta** muestra los botones por héroe accesibles con ratón y teclado (`Tab` + `Enter`/`Espacio`).
+- `npm run typecheck` y `npm run build` pasan sin errores.
 
-**Decisión propia:**
+**Decisión propia:** se agregó un botón para alternar entre **Ver tarjetas** (`TarjetaHeroe`) y **Vista compacta** (`EstadoCatalogo`) de modo que los héroes no se dupliquen en pantalla y aun así se puedan comprobar los cuatro estados de `EstadoCatalogo` (carga, error, vacío y lista) en la interfaz real. Commit `<pendiente>`.
 
 ---
 
