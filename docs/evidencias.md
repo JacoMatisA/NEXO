@@ -311,21 +311,24 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - `npm --prefix apps/web run build` (`next build`) compiló sin errores de TypeScript y generó todas las rutas.
 - En `cd apps/web && npm run dev`: `/catalogo` carga los 18 héroes paginados desde `v2 /heroes?pagina=...`, `/heroes/1` muestra el expediente de `Voltaria`, `/heroes/9999` muestra `not-found.tsx`, y `/formacion/1` permite probar `crearEquipo` (401 sin token válido; 201 con token válido mostrando id, coste y potencia).
 
-**Decisión propia:** se mantuvieron las tres funciones en `apps/web/lib/servicios.ts` de forma compacta usando `API_NEXO` centralizado y una función auxiliar `leerError` que soporta tanto `{ error: { mensaje } }` como mensajes planos, evitando duplicar lógica de manejo HTTP en cada servicio. Commit `<pendiente>`.
+**Decisión propia:** se mantuvieron las tres funciones en `apps/web/lib/servicios.ts` de forma compacta usando `API_NEXO` centralizado y una función auxiliar `leerError` que soporta tanto `{ error: { mensaje } }` como mensajes planos, evitando duplicar lógica de manejo HTTP en cada servicio. Commit `8810385` (PR `#16`, merge `9c07a9a`).
 
 ---
 
 ## Módulo 5 · REST API
 
-**Requisito:**
+**Requisito:** implementar los doce métodos REST para equipos y asignaciones (`listar`, `obtener`, `crear`, `reemplazar`, `actualizar`, `eliminar` usando `GET`, `POST`, `PUT`, `PATCH` y `DELETE`), enviando `Authorization: Bearer <token>` y `Content-Type: application/json`, devolviendo `undefined` en respuestas `204` sin leer JSON, manejando errores `400`, `401`, `403`, `404`, `409` y de red, y conectándolos a listas, formularios y botones que vuelven a consultar tras cada escritura.
 
 **Dónde:**
--
+- `apps/web/lib/operaciones.ts` → los doce métodos (`listarEquipos`, `obtenerEquipo`, `crearEquipo`, `reemplazarEquipo`, `actualizarEquipo`, `eliminarEquipo`, `listarAsignaciones`, `obtenerAsignacion`, `crearAsignacion`, `reemplazarAsignacion`, `actualizarAsignacion`, `eliminarAsignacion`), `peticion` y `leerError`.
+- `apps/web/app/equipos/page.tsx` → página cliente que integra los doce métodos en listas, formularios de creación y botones de consulta, edición (`PATCH`), reemplazo (`PUT`) y eliminación (`DELETE`), con `formatearError` para `400`, `401`, `403`, `404` y `409`.
 
 **Cómo se comprueba:**
--
+- Los doce métodos en `operaciones.ts` pasaron la validación del editor del taller (URL, verbo, token y cuerpo, datos reales sin constantes, `204` sin leer JSON y propagación de `400`, `401`, `403`, `404`, `409` y red).
+- `npm --prefix apps/web run build` (`next build`) compiló sin errores de TypeScript.
+- En `/equipos` con `npm run dev` (usando sesión o token temporal): se pueden crear, listar, consultar por ID, renombrar (`PATCH`), reemplazar (`PUT`) y eliminar (`DELETE`) equipos y asignaciones; tras cada escritura se vuelve a consultar `GET /equipos` y `GET /asignaciones`; intentar borrar un equipo asignado muestra el error `409`.
 
-**Decisión propia:**
+**Decisión propia:** después de cada escritura (`POST`, `PUT`, `PATCH`, `DELETE`) se vuelve a consultar `listarEquipos` y `listarAsignaciones` en paralelo con `Promise.all` en lugar de mutar solo la lista local, porque el servidor recalcula `coste`, `potencia` y `roles` y así la UI siempre refleja el estado confirmado por la API. Commit `<pendiente>`.
 
 ---
 
