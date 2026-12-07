@@ -271,21 +271,28 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - En `cd apps/web && npm run dev`: navegar desde `/catalogo` a `/heroes/73` y recargar directamente funciona; abrir `/heroes/0` o `/heroes/abc` muestra `apps/web/app/heroes/[id]/not-found.tsx`.
 - En la raíz del repo: `npm run lint`, `npm run format:check` y `npm run test` (12 de 12 en verde) siguen pasando sin errores tras ignorar `apps/` en `eslint.config.js` y `.prettierignore`.
 
-**Decisión propia:** se eligió **Next.js (App Router)** frente a mantener una **SPA pura con Vite + React Router** porque NEXO requiere renderizado en servidor para catálogo y expedientes (`/heroes/[id]`), enrutamiento basado en archivos con convenciones nativas para `layout.tsx`, `loading.tsx`, `error.tsx` y `not-found.tsx`, y rutas dinámicas que responden correctamente al recargar directamente sin configuración extra de servidor. El costo es mayor complejidad inicial y separación servidor/cliente, pero simplifica los siguientes pasos de rendering, caché, autenticación y despliegue. Commit `<pendiente>`.
+**Decisión propia:** se eligió **Next.js (App Router)** frente a mantener una **SPA pura con Vite + React Router** porque NEXO requiere renderizado en servidor para catálogo y expedientes (`/heroes/[id]`), enrutamiento basado en archivos con convenciones nativas para `layout.tsx`, `loading.tsx`, `error.tsx` y `not-found.tsx`, y rutas dinámicas que responden correctamente al recargar directamente sin configuración extra de servidor. El costo es mayor complejidad inicial y separación servidor/cliente, pero simplifica los siguientes pasos de rendering, caché, autenticación y despliegue. Commit `d7d3e70` (PR `#14`, merge `1721533`).
 
 ---
 
 ## Módulo 4 · Arquitecturas de rendering
 
-**Requisito:**
+**Requisito:** implementar `cargarCatalogoServidor(api)` consultando `GET {api}/catalogo` con `cache: "no-store"`, normalizando barra final y propagando errores HTTP (con status numérico) y de red; invocarla en `apps/web/app/catalogo/page.tsx` (Server Component / SSR), pasar los héroes a un componente cliente para filtrar, añadir `loading.tsx` y `error.tsx`, demostrar una página SSG de información, composición RSC + cliente y el planificador CSR, y documentar qué llega al HTML y qué JavaScript se hidrata.
 
 **Dónde:**
--
+- `apps/web/lib/catalogoServidor.ts` → `cargarCatalogoServidor(api)` normaliza la barra final, llama `fetch(..., { cache: "no-store" })` y lanza `Error` con `status` numérico ante fallos HTTP.
+- `apps/web/app/catalogo/page.tsx` → componente de servidor (`export const dynamic = "force-dynamic"`, SSR) que invoca `cargarCatalogoServidor(API_NEXO)` y pasa `heroes` al componente cliente `<FiltrosCatalogo heroes={heroes} />` envuelto en `<Suspense>`.
+- `apps/web/components/FiltrosCatalogo.tsx` → componente cliente (`"use client"`) que hidrata búsqueda por nombre (`filtrarHeroes`), filtro por rol, lectura/escritura de `URLSearchParams` (`useSearchParams`, `serializarFiltros`) y renderiza `<TarjetaHeroe />`.
+- `apps/web/components/TarjetaHeroe.tsx` → muestra nombre con `<EnlaceHeroe />`, rol, coste y estadísticas.
+- `apps/web/app/catalogo/loading.tsx` y `apps/web/app/catalogo/error.tsx` → estados de carga (`role="status"`) y error (`"use client"`, `role="alert"` + `reset`) propios de `/catalogo`.
+- `apps/web/app/info/page.tsx` → página informativa estática (**SSG**, prerenderizada en build sin JS cliente propio).
 
 **Cómo se comprueba:**
--
+- `cargarCatalogoServidor` pasó la validación del editor del taller (usa URL recibida y `no-store`, devuelve datos sin fijarlos y propaga errores HTTP y de red).
+- `npm --prefix apps/web run build` (`next build`) marca `/info` como `○ (Static)` (SSG) y `/catalogo` como `ƒ (Dynamic)` (SSR).
+- En `cd apps/web && npm run dev`: al abrir `/catalogo` y revisar el HTML inicial (*Ver código fuente* o `curl`), los nombres, roles, costes y enlaces `/heroes/[id]` ya llegan renderizados desde el servidor; en el navegador se hidrata únicamente `FiltrosCatalogo` (y `Proveedores`) para filtrar en vivo sin volver a consultar la API.
 
-**Decisión propia:**
+**Decisión propia:** se marcó `/catalogo` con `export const dynamic = "force-dynamic"` junto a `cache: "no-store"` para garantizar SSR real en cada petición y evitar prerenderizado estático con datos obsoletos, mientras `/info` se dejó 100 % estática (SSG) sin `"use client"`. Además se hizo `heroes = []` opcional en `FiltrosCatalogo` para no romper `app/formacion/[id]/page.tsx` mientras se completa en pasos posteriores. Commit `<pendiente>`.
 
 ---
 
