@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
+import { serializarFiltros } from "../../../packages/dominio/filtros";
 import { sumarCreditos } from "../../../packages/dominio/reclutar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import type { Heroe } from "../../../packages/dominio/tipos";
@@ -43,14 +44,20 @@ function VistaCatalogo() {
   const { heroes, cargando, error, reintentar } = useCatalogo(API_URL + "/catalogo");
   const { dispatch } = useEquipo();
   const [seleccionado, setSeleccionado] = useState<Heroe | null>(null);
-  const [busqueda, setBusqueda] = useState("");
+  const [busqueda, setBusqueda] = useState(() => new URLSearchParams(window.location.search).get("nombre") ?? "");
+  const [rol, setRol] = useState(() => new URLSearchParams(window.location.search).get("rol") ?? "");
 
   const onReclutar = (heroe: Heroe) => {
     setSeleccionado(heroe);
     dispatch({ tipo: "añadir", id: heroe.id });
   };
 
-  const visibles = filtrarHeroes(heroes, busqueda);
+  const rolesDisponibles = [...new Set(heroes.map(h => h.rol))];
+  const visibles = filtrarHeroes(heroes, busqueda).filter(
+    h => !rol || h.rol.toLocaleLowerCase() === rol.toLocaleLowerCase()
+  );
+  const consulta = serializarFiltros(busqueda, rol);
+  const enlace = `${window.location.pathname}?${consulta}`;
 
   if (cargando) return <p role="status">Buscando héroes…</p>;
   if (error) {
@@ -67,6 +74,11 @@ function VistaCatalogo() {
     <h2>{visibles.length} héroes disponibles</h2>
     <button onClick={reintentar}>Recargar catálogo</button>
     <input type="search" placeholder="Buscar héroe..." value={busqueda} onChange={e => setBusqueda(e.target.value)} />
+    <select value={rol} onChange={e => setRol(e.target.value)}>
+      <option value="">Todos los roles</option>
+      {rolesDisponibles.map(r => <option key={r} value={r}>{r}</option>)}
+    </select>
+    <a href={enlace}>Compartir filtros</a>
     {seleccionado && <p>Héroe seleccionado: {seleccionado.nombre}</p>}
     <div className="catalogo">{visibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={onReclutar} />)}</div>
   </>;

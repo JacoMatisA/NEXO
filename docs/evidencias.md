@@ -179,15 +179,19 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 
 ## Módulo 5 · Formatos de intercambio
 
-**Requisito:**
+**Requisito:** usar JSON para recursos, URLSearchParams para serializar y restaurar filtros compartibles (nombre y rol) sin concatenar texto manualmente, y dejar documentado el uso y límites de cada formato.
 
 **Dónde:**
--
+- packages/dominio/filtros.ts → serializarFiltros(nombre, rol) construye URLSearchParams y devuelve toString().
+- labs/vite/src/App.tsx → inicialización de busqueda y rol leyendo new URLSearchParams(window.location.search), cálculo de consulta y enlace, <select> de rol y enlace <a href={enlace}>Compartir filtros</a>.
+- packages/dominio/esquemas.ts y packages/dominio/cargar.ts → intercambio y validación en ejecución de recursos JSON con Zod.
 
 **Cómo se comprueba:**
--
+- Las pruebas de serializarFiltros pasaron en el editor (conserva ñ, espacios y & al decodificar, incluye nombre y rol, y admite filtros vacíos).
+- En la app, al filtrar por nombre y rol y abrir <a href={enlace}>Compartir filtros</a> (o recargar con ?nombre=...&rol=...), los filtros se restauran automáticamente desde location.search.
+- npm run typecheck y npm run build pasan sin errores.
 
-**Decisión propia:**
+**Decisión propia:** se usó URLSearchParams tanto para serializar (serializarFiltros) como para leer window.location.search al inicializar useState, evitando concatenación manual que rompe caracteres como &, espacios o tildes. Para recursos estructurados se usa JSON validado con Zod (porque JSON no valida tipos por sí solo), y URLSearchParams se limita a texto plano corto en la URL. Commit
 
 ---
 
