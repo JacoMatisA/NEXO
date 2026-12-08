@@ -1,0 +1,84 @@
+name: Calidad
+
+on: [push, pull_request]
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Verificar lint
+        run: npm run lint
+
+      - name: Verificar tipos
+        run: npm run typecheck
+
+      - name: Ejecutar pruebas
+        run: npm test -- --run
+
+      - name: Compilar proyecto
+        run: npm run build
+
+  verificar-web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Instalar dependencias (apps/web)
+        run: npm ci
+
+      - name: Verificar lint (apps/web)
+        run: npm run lint
+
+      - name: Verificar tipos (apps/web)
+        run: npx tsc --noEmit
+
+      - name: Compilar Next.js (apps/web)
+        run: npm run build
+
+  verificar-signals:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: labs/signals
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: labs/signals/package-lock.json
+
+      - name: Instalar dependencias (labs/signals)
+        run: npm ci
+
+      - name: Verificar lint (labs/signals)
+        run: npm run lint
+
+      - name: Compilar proyecto (labs/signals)
+        run: npm run build

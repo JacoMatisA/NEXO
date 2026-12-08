@@ -473,7 +473,7 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - `packages/dominio/normalizarIds.ts` → `normalizarIds(valor: unknown): number[]`.
 - `apps/web/app/equipos/page.tsx` → sección **Importar selección (JSON)** que aplica `normalizarIds` sobre una selección importada sin alterar la validación de errores del formulario de equipos.
 - `tests/normalizarIds.test.ts` → 3 pruebas unitarias en Vitest (`[2, "2", 0, -3, 1.5, true, 2, 9] -> [2, 9]`, no-arrays, `NaN`/`Infinity`, orden y `Object.freeze`).
-- `docs/ia.md` → registro de 3 usos puntuales de IA con prompt, fragmento, revisión, prueba y sugerencias rechazadas con su motivo.
+- `docs/ia.md` → registro de 3 usos puntuales de IA con prompt, fragmento, revisión-, prueba y sugerencias rechazadas con su motivo.
 
 **Cómo se comprueba:**
 - `normalizarIds` pasó la validación del editor del taller (no convierte strings ni booleanos, descarta cero/negativos/decimales/`NaN` y elimina duplicados sin mutar).
@@ -481,21 +481,27 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - `npm run lint`, `npm run format:check`, `npm run typecheck` y `npx --prefix apps/web tsc --noEmit` pasan sin errores.
 - En `/equipos` con `npm run dev`: pulsar **Normalizar selección** con `[2, "2", 0, -3, 1.5, true, 2, 9]` devuelve exactamente `[2, 9]`.
 
-**Decisión propia:** se rechazó `valor.map(Number).filter(Boolean)` porque aceptaba strings (`"2"`), booleanos (`true`), negativos (`-3`), decimales (`1.5`), duplicados y lanzaba `TypeError` si no llegaba un array. Además `normalizarIds` se restringió únicamente a limpiar selecciones importadas en `/equipos` para no silenciar errores de entrada del usuario en los formularios. Commit `<pendiente>`.
+**Decisión propia:** se rechazó `valor.map(Number).filter(Boolean)` porque aceptaba strings (`"2"`), booleanos (`true`), negativos (`-3`), decimales (`1.5`), duplicados y lanzaba `TypeError` si no llegaba un array. Además `normalizarIds` se restringió únicamente a limpiar selecciones importadas en `/equipos` para no silenciar errores de entrada del usuario en los formularios. Commit `00b8185` (PR `#25`, merge `74307bb`).
 
 ---
 
 ## Módulo 6 · CI/CD y DevOps
 
-**Requisito:**
+**Requisito:** configurar un workflow de GitHub Actions en `.github/workflows/ci.yml` disparado en `push` y `pull_request` con el job `verificar` en `ubuntu-latest`, `actions/checkout` y `actions/setup-node` (Node 22+) con versión explícita, ejecutando en pasos `run` separados y sin ignorar errores `npm ci`, `npm run lint`, `npm run typecheck`, `npm test -- --run` y `npm run build`; incluir además `apps/web` y `labs/signals`, conservar una ejecución roja (fallo bloqueando antes de `build`) y una verde en GitHub, y vincular el despliegue a los checks.
 
 **Dónde:**
--
+- `.github/workflows/ci.yml` → workflow `Calidad` con tres jobs en paralelo sobre `ubuntu-latest` y Node 22:
+  - `verificar` (raíz / `labs/vite` + `packages/dominio` + Vitest): `npm ci`, `npm run lint`, `npm run typecheck`, `npm test -- --run`, `npm run build`.
+  - `verificar-web` (`apps/web`): `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm run build`.
+  - `verificar-signals` (`labs/signals`): `npm ci`, `npm run lint`, `npm run build` (`tsc -b && vite build`).
 
 **Cómo se comprueba:**
--
+- El YAML del job `verificar` pasó la validación estructural del editor del taller (eventos, job, checkout + Node 22 antes de instalar y 5 comandos en orden sin ignorar errores).
+- Ejecución roja en GitHub Actions (fallo intencional detiene el job antes de `build`): `[URL]`.
+- Ejecución verde en GitHub Actions (los 3 jobs en verde): `[URL]`.
+- Protección de rama / despliegue dependiente de checks: configurada en GitHub (`Settings → Branches` / Ruleset exigiendo `verificar`, `verificar-web` y `verificar-signals`) y en el proveedor de despliegue (Paso 28).
 
-**Decisión propia:**
+**Decisión propia:** se separaron los tres proyectos del repositorio en jobs paralelos (`verificar`, `verificar-web`, `verificar-signals`) usando `npm ci` con caché por `package-lock.json` y sin `continue-on-error`. Así cada subproyecto mantiene su lockfile y toolchain aislados (Vite 8 raíz, Next.js 16.5 en `apps/web`, Preact Signals + Oxlint en `labs/signals`), cualquier fallo detiene el job antes del build y GitHub expone checks independientes para bloquear merges y despliegues. Base previa: merge `74307bb` (PR `#25`).
 
 ---
 
