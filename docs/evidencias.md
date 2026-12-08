@@ -507,15 +507,22 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 
 ## Módulo 6 · Despliegue en producción
 
-**Requisito:**
+**Requisito:** implementar `comprobarPublicacion(frontend, api)` en `scripts/comprobarPublicacion.ts` (normalizando barras finales, consultando `GET {frontend}/catalogo` y `GET {api}/salud` desde Node, usando `null` si falla por red sin abortar la otra petición y devolviendo `lista: true` solo si ambas responden `200`); publicar `apps/web` en Vercel con HTTPS y `NEXT_PUBLIC_NEXO_API`, comprobar rutas directas, login y CRUD en sesión nueva, y documentar URL HTTPS, commit y ensayo de rollback en `docs/despliegue.md`.
 
 **Dónde:**
--
+- `scripts/comprobarPublicacion.ts` → `comprobarPublicacion(frontend, api)` y entrada CLI para ejecutarlo con Node (`node scripts/comprobarPublicacion.ts <frontend> <api>`).
+- `tests/comprobarPublicacion.test.ts` → 3 pruebas unitarias en Vitest (normalización de barras + 200/200, 200/503 y fallo de red con `null` conservando la otra respuesta).
+- `docs/despliegue.md` → registro de URL HTTPS en Vercel, `Root Directory`, variable `NEXT_PUBLIC_NEXO_API`, prueba de humo, verificación manual y procedimiento/ensayo de rollback.
 
 **Cómo se comprueba:**
--
+- `comprobarPublicacion` pasó la validación del editor del taller (barras normalizadas, `200/200 -> lista: true`, `404`/error de red -> `lista: false` conservando la otra respuesta).
+- `npm test`, `npm run lint`, `npm run format:check` y `npm run typecheck` pasan en verde.
+- Publicación real en Vercel: `https://nexo-silk-theta.vercel.app / "lista": true,
+  "frontend": 200,
+  "api": 200`.
+- En sesión nueva (incógnito): rutas directas (`/catalogo`, `/heroes/1`, `/info`), login en `/ingresar` y CRUD en `/equipos` verificados; ensayo de rollback documentado en `docs/despliegue.md`.
 
-**Decisión propia:**
+**Decisión propia:** se ejecutó la prueba de humo desde Node.js con `Promise.all` y `try/catch` independiente por petición para evitar bloqueos CORS del navegador y asegurar que un fallo de red en un servicio nunca oculte el estado del otro. El frontend se despliega aislado en Vercel apuntando a la API docente por variable de entorno (`NEXT_PUBLIC_NEXO_API`), sin credenciales ni backend propio. Base previa: merge `23bc72f` (PR `#26`).
 
 ---
 
