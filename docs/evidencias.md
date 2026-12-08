@@ -497,8 +497,8 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 
 **Cómo se comprueba:**
 - El YAML del job `verificar` pasó la validación estructural del editor del taller (eventos, job, checkout + Node 22 antes de instalar y 5 comandos en orden sin ignorar errores).
-- Ejecución roja en GitHub Actions (fallo intencional detiene el job antes de `build`): `[URL]`.
-- Ejecución verde en GitHub Actions (los 3 jobs en verde): `[URL]`.
+- Ejecución roja en GitHub Actions (fallo intencional detiene el job antes de `build`): `https://github.com/JacoMatisA/NEXO/actions/runs/48137846826`.
+- Ejecución verde en GitHub Actions (los 3 jobs en verde): `https://github.com/JacoMatisA/NEXO/actions/runs/48140739780`.
 - Protección de rama / despliegue dependiente de checks: configurada en GitHub (`Settings → Branches` / Ruleset exigiendo `verificar`, `verificar-web` y `verificar-signals`) y en el proveedor de despliegue (Paso 28).
 
 **Decisión propia:** se separaron los tres proyectos del repositorio en jobs paralelos (`verificar`, `verificar-web`, `verificar-signals`) usando `npm ci` con caché por `package-lock.json` y sin `continue-on-error`. Así cada subproyecto mantiene su lockfile y toolchain aislados (Vite 8 raíz, Next.js 16.5 en `apps/web`, Preact Signals + Oxlint en `labs/signals`), cualquier fallo detiene el job antes del build y GitHub expone checks independientes para bloquear merges y despliegues. Base previa: merge `74307bb` (PR `#25`).
