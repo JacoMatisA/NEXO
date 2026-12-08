@@ -7,6 +7,7 @@ export default tseslint.config(
     ignores: [
       "apps",
       "dist",
+      "labs/signals",
       "node_modules",
       "plantillas",
       "tests/e2e",
