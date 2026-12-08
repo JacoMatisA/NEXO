@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { serializarFiltros } from "../../../packages/dominio/filtros";
@@ -7,6 +7,12 @@ import { resumirEquipo } from "../../../packages/dominio/resumir";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { EquipoProvider, useEquipo } from "./EquipoContext";
 import { EstadoCatalogo } from "./EstadoCatalogo";
+import {
+  calcularPotenciaEquipo,
+  cargarMotorPotencia,
+  mediaJS,
+  type MotorPotencia,
+} from "./potenciaWasm";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { useCatalogo } from "./useCatalogo";
 
@@ -16,16 +22,57 @@ const API_URL =
 
 function VistaFormacion({ heroes }: { heroes: Heroe[] }) {
   const { ids, dispatch } = useEquipo();
+  const [motorPotencia, setMotorPotencia] = useState<MotorPotencia>({
+    motor: "js-fallback",
+    media: mediaJS,
+    tiempoCargaMs: 0,
+  });
+
+  useEffect(() => {
+    let activo = true;
+    void cargarMotorPotencia("/potencia.wasm").then((m) => {
+      if (activo) setMotorPotencia(m);
+    });
+    return () => {
+      activo = false;
+    };
+  }, []);
+
   const integrantes = heroes.filter((h) => ids.includes(h.id));
   const resumen = resumirEquipo(integrantes);
+  const potenciaCalculada = calcularPotenciaEquipo(
+    integrantes,
+    motorPotencia.media
+  );
   const totalCreditos = sumarCreditos(...integrantes.map((h) => h.coste));
 
   return (
     <section>
       <h2>Formación ({integrantes.length} / 4)</h2>
       <p>
-        {totalCreditos} créditos · {resumen.potencia} de potencia
+        {totalCreditos} créditos · {potenciaCalculada} de potencia (JS:{" "}
+        {resumen.potencia} · motor: <strong>{motorPotencia.motor}</strong> ·
+        carga: {motorPotencia.tiempoCargaMs} ms)
       </p>
+      {motorPotencia.error && (
+        <p role="status">Fallback JS activo: {motorPotencia.error}</p>
+      )}
+      <button
+        type="button"
+        onClick={() =>
+          void cargarMotorPotencia("/no-existe.wasm").then(setMotorPotencia)
+        }
+      >
+        Probar fallo WASM
+      </button>{" "}
+      <button
+        type="button"
+        onClick={() =>
+          void cargarMotorPotencia("/potencia.wasm").then(setMotorPotencia)
+        }
+      >
+        Recargar WASM
+      </button>
       {integrantes.length === 0 ? (
         <p>Aún no has reclutado héroes.</p>
       ) : (
