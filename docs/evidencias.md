@@ -402,21 +402,24 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - `npx --prefix apps/web tsc --noEmit` y `npm --prefix apps/web run build` compilan sin errores.
 - En `/formacion/1` (o `/formacion/2`) con `npm run dev`: carga el nombre de la misión, lugar y héroes desde `/api/nexo/v2/graphql`; tras guardar un equipo con sesión activa, pulsar **Asignar** ejecuta la mutación GraphQL, confirma la asignación y actualiza el total de asignaciones; si el equipo no cumple requisitos o ya está asignado, muestra el error de GraphQL con **Reintentar**.
 
-**Decisión propia:** se centralizó la URL en `API_NEXO` (`apps/web/lib/config.ts`, leída de `.env.local`) y se encapsuló el envío en `ejecutarGraphQL` para inspeccionar `cuerpo.errors` incluso cuando HTTP responde `200`, conservando `extensions.status` cuando el servidor lo incluye. Commit `<pendiente>`.
+**Decisión propia:** se centralizó la URL en `API_NEXO` (`apps/web/lib/config.ts`, leída de `.env.local`) y se encapsuló el envío en `ejecutarGraphQL` para inspeccionar `cuerpo.errors` incluso cuando HTTP responde `200`, conservando `extensions.status` cuando el servidor lo incluye. Commit `6f77fa2` (PR `#21`, merge `8dd3ff7`).
 
 ---
 
 ## Módulo 4 · Reactividad y signals
 
-**Requisito:**
+**Requisito:** implementar `crearPresupuesto(limite)` con `signal<number[]>([])`, `computed` para `disponible`, `añadir(coste)` y `retirar(indice)` sin mutar e independientes entre instancias; crear el laboratorio aislado `labs/signals` con `@preact/signals-core` y `@preact/signals-react` (`useSignals`), derivando presupuesto y potencia sin `useEffect`, y compararlo con el enfoque de React Context + reducer.
 
 **Dónde:**
--
+- `labs/signals/src/presupuesto.ts` → `crearPresupuesto(limite)` devuelve `{ costes, disponible, añadir, retirar }`.
+- `labs/signals/src/App.tsx` → usa `useSignals()` (`@preact/signals-react/runtime`), `crearPresupuesto(100)`, `computed` para `potenciaTotal`, controles de **Reclutar** / **Retirar** y contadores de renderizado (`ResumenSignals` vs `PanelSinSuscripcion`).
 
 **Cómo se comprueba:**
--
+- `crearPresupuesto` pasó la validación del editor del taller (saldo derivado tras añadir y retirar, notificación de cambios sin mutar arrays y dos presupuestos independientes).
+- `npm --prefix labs/signals run build` compila TypeScript y Vite sin errores.
+- En `cd labs/signals && npm run dev`: al reclutar héroes el saldo `disponible.value` baja y `potenciaTotal.value` sube al instante sin ningún `useEffect`; al pulsar **Retirar** ambos se recalculan; `ResumenSignals` mide sus actualizaciones mientras `PanelSinSuscripcion` no lee signals.
 
-**Decisión propia:**
+**Decisión propia:** comparando ambos enfoques, **Signals** conviene en vistas con actualizaciones muy frecuentes y cálculos derivados granulares (como presupuesto y potencia en tiempo real) porque evita sincronizaciones con `useEffect` y actualiza solo a los lectores suscritos; **React Context + `useReducer`** (usado en `apps/web`) conviene para estado global de sesión y equipo compartido con Server/Client Components de Next.js porque encaja de forma nativa con el ciclo de vida de React y no añade una segunda librería de estado. Commit `<pendiente>`.
 
 ---
 
