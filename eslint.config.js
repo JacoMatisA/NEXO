@@ -12,6 +12,7 @@ export default tseslint.config(
       "plantillas",
       "tests/e2e",
       "playwright.config.ts",
+      "wasm",
     ],
   },
   js.configs.recommended,

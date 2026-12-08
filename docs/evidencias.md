@@ -419,21 +419,28 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - `npm --prefix labs/signals run build` compila TypeScript y Vite sin errores.
 - En `cd labs/signals && npm run dev`: al reclutar héroes el saldo `disponible.value` baja y `potenciaTotal.value` sube al instante sin ningún `useEffect`; al pulsar **Retirar** ambos se recalculan; `ResumenSignals` mide sus actualizaciones mientras `PanelSinSuscripcion` no lee signals.
 
-**Decisión propia:** comparando ambos enfoques, **Signals** conviene en vistas con actualizaciones muy frecuentes y cálculos derivados granulares (como presupuesto y potencia en tiempo real) porque evita sincronizaciones con `useEffect` y actualiza solo a los lectores suscritos; **React Context + `useReducer`** (usado en `apps/web`) conviene para estado global de sesión y equipo compartido con Server/Client Components de Next.js porque encaja de forma nativa con el ciclo de vida de React y no añade una segunda librería de estado. Commit `<pendiente>`.
+**Decisión propia:** comparando ambos enfoques, **Signals** conviene en vistas con actualizaciones muy frecuentes y cálculos derivados granulares (como presupuesto y potencia en tiempo real) porque evita sincronizaciones con `useEffect` y actualiza solo a los lectores suscritos; **React Context + `useReducer`** (usado en `apps/web`) conviene para estado global de sesión y equipo compartido con Server/Client Components de Next.js porque encaja de forma nativa con el ciclo de vida de React y no añade una segunda librería de estado. Commit `b1575db` (PR `#22`, merge `7f703f3`).
 
 ---
 
 ## Módulo 6 · WebAssembly
 
-**Requisito:**
+**Requisito:** escribir el módulo WAT en `wasm/potencia.wat` que exporte `media(f64, f64, f64) -> f64` devolviendo `(fuerza + inteligencia + velocidad) / 3` sin redondear, compilarlo a `labs/vite/public/potencia.wasm` con `wat2wasm`, cargarlo con `WebAssembly.instantiateStreaming` con fallback a JavaScript, redondear solo después de sumar las medias, demostrar paridad WASM vs JS y medir incluyendo carga y transferencia.
 
 **Dónde:**
--
+- `wasm/potencia.wat` → módulo WAT con `local.get`, `f64.add`, `f64.const 3` y `f64.div` exportando `media`.
+- `labs/vite/public/potencia.wasm` → binario compilado con `npx wat2wasm wasm/potencia.wat -o labs/vite/public/potencia.wasm` (57 bytes).
+- `labs/vite/src/potenciaWasm.ts` → `mediaJS`, `calcularPotenciaEquipo` (redondea con `Math.round` solo después de sumar) y `cargarMotorPotencia` (`WebAssembly.instantiateStreaming` con fallback a `arrayBuffer` y fallback automático a `mediaJS` ante fallo HTTP/red, midiendo `tiempoCargaMs` con `performance.now()`).
+- `labs/vite/src/App.tsx` → `VistaFormacion` carga `/potencia.wasm`, muestra el motor activo (`wasm` o `js-fallback`), el tiempo de carga en `ms`, y botones **Probar fallo WASM** y **Recargar WASM**.
+- `tests/potenciaWasm.test.ts` → 3 pruebas de Vitest verificando paridad exacta WASM vs JS (`media(60, 61, 61)`, `0`, decimales), paridad con `resumirEquipo` y activación del fallback JS cuando `fetch` falla.
 
 **Cómo se comprueba:**
--
+- El módulo WAT pasó la validación del editor del taller (compila y exporta `media`, enteros/cero/decimales y sin redondeo prematuro).
+- `npm test` (`vitest run`) pasa las pruebas de paridad y fallback en `tests/potenciaWasm.test.ts`.
+- `npm run typecheck`, `npm run lint`, `npm run format:check` y `npm run build` pasan sin errores.
+- En `npm run dev` (laboratorio Vite): la formación muestra `motor: wasm` con su tiempo de carga en `ms`; pulsar **Probar fallo WASM** cambia a `motor: js-fallback` manteniendo el mismo resultado de potencia; pulsar **Recargar WASM** restaura el motor WASM.
 
-**Decisión propia:**
+**Decisión propia:** aunque `potencia.wasm` pesa solo 57 bytes, al medir incluyendo descarga (`fetch`) e instanciación (`instantiateStreaming`), para sumar 4 héroes JavaScript puro (`mediaJS`) es más rápido y simple porque evita la latencia inicial de red/instanciación y el cruce JS↔WASM; WASM conviene cuando el cálculo CPU-intensivo amortiza ese coste inicial. El fallback automático garantiza que la app siga funcionando si falla la carga del binario. Commit `<pendiente>`.
 
 ---
 

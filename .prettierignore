@@ -8,3 +8,4 @@ plantillas
 tests/e2e
 playwright.config.ts
 README.md
+wasm
