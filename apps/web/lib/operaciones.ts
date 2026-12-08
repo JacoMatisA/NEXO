@@ -1,18 +1,11 @@
 import { API_NEXO } from "./config";
+import { interpretarEquipo, type Equipo } from "./respuestaEquipo";
+
+export type { Equipo };
 
 export type EntradaEquipo = {
   nombre: string;
   integrantes: number[];
-};
-
-export type Equipo = {
-  id: number;
-  usuarioId: number;
-  nombre: string;
-  integrantes: number[];
-  coste: number;
-  potencia: number;
-  roles: string[];
 };
 
 export type EntradaAsignacion = {
@@ -78,16 +71,26 @@ async function peticion<T>(
   return response.json() as Promise<T>;
 }
 
+function validarUnEquipo(valor: unknown): Equipo {
+  const res = interpretarEquipo(valor);
+  if (!res.ok) throw new Error(res.error);
+  return res.equipo;
+}
+
 export async function listarEquipos(token: string): Promise<Equipo[]> {
-  return peticion<Equipo[]>("/equipos", token, "GET");
+  const datos = await peticion<unknown>("/equipos", token, "GET");
+  if (!Array.isArray(datos)) throw new Error("Respuesta inválida");
+  return datos.map(validarUnEquipo);
 }
 
 export async function obtenerEquipo(token: string, id: number): Promise<Equipo> {
-  return peticion<Equipo>(`/equipos/${id}`, token, "GET");
+  const datos = await peticion<unknown>(`/equipos/${id}`, token, "GET");
+  return validarUnEquipo(datos);
 }
 
 export async function crearEquipo(token: string, datos: EntradaEquipo): Promise<Equipo> {
-  return peticion<Equipo>("/equipos", token, "POST", datos);
+  const res = await peticion<unknown>("/equipos", token, "POST", datos);
+  return validarUnEquipo(res);
 }
 
 export async function reemplazarEquipo(
@@ -95,7 +98,8 @@ export async function reemplazarEquipo(
   id: number,
   datos: EntradaEquipo
 ): Promise<Equipo> {
-  return peticion<Equipo>(`/equipos/${id}`, token, "PUT", datos);
+  const res = await peticion<unknown>(`/equipos/${id}`, token, "PUT", datos);
+  return validarUnEquipo(res);
 }
 
 export async function actualizarEquipo(
@@ -103,7 +107,8 @@ export async function actualizarEquipo(
   id: number,
   cambios: Partial<EntradaEquipo>
 ): Promise<Equipo> {
-  return peticion<Equipo>(`/equipos/${id}`, token, "PATCH", cambios);
+  const res = await peticion<unknown>(`/equipos/${id}`, token, "PATCH", cambios);
+  return validarUnEquipo(res);
 }
 
 export async function eliminarEquipo(token: string, id: number): Promise<void> {

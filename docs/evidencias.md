@@ -365,21 +365,26 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - `npm --prefix apps/web run build` (`next build`) compila sin errores de TypeScript.
 - En `/formacion/1` con `npm run dev`: enviar un nombre corto (< 3 caracteres), un ID inválido o dos integrantes repetidos muestra los errores junto a cada campo sin disparar petición HTTP; con datos válidos y sesión activa crea el equipo en la API (`POST /equipos`) o muestra el error devuelto por el servidor.
 
-**Decisión propia:** `useFieldArray` de React Hook Form requiere objetos en cada fila para asignar `key` estables, así que se separó `equipoFormSchema` (para el resolver del formulario) y al enviar se construye `FormData` y paso los datos por `leerFormulario(formData)` (que aplica `equipoSchema` y devuelve `integrantes: number[]`), garantizando que solo se envíe `data` a la API cuando `success` es `true`. Commit `<pendiente>`.
+**Decisión propia:** `useFieldArray` de React Hook Form requiere objetos en cada fila para asignar `key` estables, así que se separó `equipoFormSchema` (para el resolver del formulario) y al enviar se construye `FormData` y paso los datos por `leerFormulario(formData)` (que aplica `equipoSchema` y devuelve `integrantes: number[]`), garantizando que solo se envíe `data` a la API cuando `success` es `true`. Commit `7924e46` (PR `#19`, merge `c173d4b`).
 
 ---
 
 ## Módulo 5 · APIs type-safe
 
-**Requisito:**
+**Requisito:** implementar `esEquipo(valor)` (validando en runtime `id` y `usuarioId` enteros positivos, `nombre` string, `integrantes` array de enteros positivos, `coste` y `potencia` números finitos no negativos y `roles` array de strings) e `interpretarEquipo(valor)` devolviendo `{ ok: true, equipo }` o `{ ok: false, error: "Respuesta inválida" }` sin usar `as` sobre datos inválidos; aplicarlo sobre el JSON de `crearEquipo` antes de renderizar y distinguir fallos de formato, HTTP y red.
 
 **Dónde:**
--
+- `apps/web/lib/respuestaEquipo.ts` → `Equipo`, `esEquipo(valor: unknown): valor is Equipo`, `interpretarEquipo(valor: unknown)` y `clasificarErrorApi(e: unknown)` (`"http"` | `"formato"` | `"red"`).
+- `apps/web/lib/servicios.ts` → `crearEquipo` valida el JSON recibido con `interpretarEquipo(cuerpo)` y lanza `Error("Respuesta inválida")` sin `status` si el formato no cumple el contrato.
+- `apps/web/lib/operaciones.ts` → `listarEquipos`, `obtenerEquipo`, `crearEquipo`, `reemplazarEquipo` y `actualizarEquipo` validan cada equipo con `interpretarEquipo`.
+- `apps/web/components/PanelEquipo.tsx` → valida el resultado con `interpretarEquipo` antes de renderizarlo y muestra mensajes diferenciados con `clasificarErrorApi` (error de formato, error HTTP con `status` o error de red).
 
 **Cómo se comprueba:**
--
+- `esEquipo` e `interpretarEquipo` pasaron la validación del editor del taller (valida campos y números finitos, rechaza `null`, campos ausentes y tipos alterados como `id="83"`, y conserva el equipo en el resultado discriminado).
+- `npm run typecheck`, `npx --prefix apps/web tsc --noEmit` y `npm --prefix apps/web run build` pasan sin errores de tipos.
+- En `/formacion/1` con `npm run dev`: con sesión activa y datos válidos muestra el equipo validado; sin sesión muestra `Error HTTP 401: ...`; en modo *Offline* muestra `Error de red: ...`; si una respuesta no cumple `esEquipo`, muestra `Error de formato: la API devolvió una respuesta inválida`.
 
-**Decisión propia:**
+**Decisión propia:** se implemento `esEquipo` como *type guard* puro con comprobaciones `in`, `Number.isInteger` y `Number.isFinite` (sin usar `as` ni `any`) y se agregó `clasificarErrorApi` como unión discriminada (`"http"` | `"formato"` | `"red"`) para separar claramente errores de contrato de errores HTTP o de red tanto en `servicios.ts` como en `operaciones.ts`. Commit `<pendiente>`.
 
 ---
 

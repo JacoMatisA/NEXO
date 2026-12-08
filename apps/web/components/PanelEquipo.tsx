@@ -11,6 +11,7 @@ import {
   type ValoresFormularioEquipo,
 } from "../lib/formularioEquipo";
 import { crearEquipo, type Equipo } from "../lib/servicios";
+import { clasificarErrorApi, interpretarEquipo } from "../lib/respuestaEquipo";
 
 type Props = {
   misionId: number;
@@ -65,16 +66,19 @@ export function PanelEquipo({ misionId }: Props) {
 
     setGuardando(true);
     try {
-      const equipo = await crearEquipo(token, validado.data);
-      setCreado(equipo);
+      const respuesta: unknown = await crearEquipo(token, validado.data);
+      const resultado = interpretarEquipo(respuesta);
+      if (!resultado.ok) {
+        setErrorServidor(`Error de formato: ${resultado.error}`);
+        return;
+      }
+      setCreado(resultado.equipo);
     } catch (e: unknown) {
-      const statusNum =
-        e instanceof Error && "status" in e ? (e as { status?: number }).status : undefined;
-      if (statusNum === 401) {
+      const clasificado = clasificarErrorApi(e);
+      if (clasificado.tipo === "http" && clasificado.status === 401) {
         limpiarSesion();
       }
-      const status = statusNum ? ` (${statusNum})` : "";
-      setErrorServidor(`${e instanceof Error ? e.message : String(e)}${status}`);
+      setErrorServidor(clasificado.mensaje);
     } finally {
       setGuardando(false);
     }
