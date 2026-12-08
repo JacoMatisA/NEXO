@@ -1,16 +1,45 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { serializarFiltros } from "../../../packages/dominio/filtros";
 import type { Heroe } from "../../../packages/dominio/tipos";
+import { cacheCatalogoPublico } from "../lib/cacheCatalogo";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
-export function FiltrosCatalogo({ heroes = [] }: { heroes?: Heroe[] }) {
+export function FiltrosCatalogo({ heroes: heroesIniciales }: { heroes?: Heroe[] }) {
   const searchParams = useSearchParams();
+  const [heroes, setHeroes] = useState<Heroe[]>(heroesIniciales ?? []);
+  const [cargando, setCargando] = useState(!heroesIniciales);
+  const [error, setError] = useState("");
+  const [ultimaCargaMs, setUltimaCargaMs] = useState<number | null>(null);
   const [nombre, setNombre] = useState(() => searchParams.get("nombre") ?? "");
   const [rol, setRol] = useState(() => searchParams.get("rol") ?? "");
+
+  const cargarDesdeCache = useCallback(async (forzarInvalidacion: boolean) => {
+    setCargando(true);
+    setError("");
+    const inicio = performance.now();
+    try {
+      if (forzarInvalidacion) {
+        cacheCatalogoPublico.invalidar();
+      }
+      const lista = await cacheCatalogoPublico.obtener();
+      setHeroes(lista);
+      setUltimaCargaMs(Number((performance.now() - inicio).toFixed(1)));
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setCargando(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!heroesIniciales) {
+      void cargarDesdeCache(false);
+    }
+  }, [heroesIniciales, cargarDesdeCache]);
 
   const rolesDisponibles = [...new Set(heroes.map((h) => h.rol))];
   const visibles = filtrarHeroes(heroes, nombre).filter(
@@ -42,12 +71,32 @@ export function FiltrosCatalogo({ heroes = [] }: { heroes?: Heroe[] }) {
             </option>
           ))}
         </select>
+        <button
+          type="button"
+          onClick={() => void cargarDesdeCache(true)}
+          disabled={cargando}
+        >
+          {cargando ? "Actualizando…" : "Actualizar"}
+        </button>{" "}
         <a href={enlace}>Compartir filtros</a>
       </div>
 
-      <p>{visibles.length} héroes disponibles</p>
+      <p>
+        {visibles.length} héroes disponibles
+        {ultimaCargaMs !== null ? ` · última lectura: ${ultimaCargaMs} ms` : ""}
+      </p>
 
-      {visibles.length === 0 ? (
+      {cargando && <p role="status">Cargando catálogo…</p>}
+      {error && (
+        <div role="alert">
+          <p>{error}</p>
+          <button type="button" onClick={() => void cargarDesdeCache(false)}>
+            Reintentar
+          </button>
+        </div>
+      )}
+
+      {!cargando && visibles.length === 0 ? (
         <p>Sin héroes</p>
       ) : (
         <div className="catalogo">
