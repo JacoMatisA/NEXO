@@ -461,21 +461,27 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - En DevTools → Network navegando entre `/formacion/1` y `/formacion/2`: la primera visita descarga las 3 páginas de `/heroes?pagina=1..3`; la segunda lectura desde caché toma ~0 ms con **0 peticiones HTTP nuevas**; pulsar **Actualizar** invalida y vuelve a consultar la API.
 - Nota de laboratorio vs campo: las mediciones locales de Lighthouse (ejecutar 3 corridas sobre `npm run build && npm start` en ventana incógnito) reportan métricas de laboratorio (LCP, CLS, TBT como aproximación a INP) pero no sustituyen datos reales de usuarios (CrUX / RUM).
 
-**Decisión propia:** la caché en memoria se limita estrictamente al catálogo público (`cacheCatalogoPublico`) y nunca se usa para `/equipos` ni `/asignaciones` (datos privados por sesión), evitando fugas entre usuarios. Se usó un contador `version` en lugar de comparar referencias de promesas para descartar de forma determinista cualquier respuesta tardía tras `invalidar()`. Commit `<pendiente>`.
+**Decisión propia:** la caché en memoria se limita estrictamente al catálogo público (`cacheCatalogoPublico`) y nunca se usa para `/equipos` ni `/asignaciones` (datos privados por sesión), evitando fugas entre usuarios. Se usó un contador `version` en lugar de comparar referencias de promesas para descartar de forma determinista cualquier respuesta tardía tras `invalidar()`. Commit `3e2f1d3` (PR `#24`, merge `c80eab1`).
 
 ---
 
 ## Módulo 6 · Desarrollo asistido por IA
 
-**Requisito:**
+**Requisito:** analizar y rechazar la propuesta de IA `valor.map(Number).filter(Boolean)`, implementar `normalizarIds(valor)` (devuelve `[]` si no es array, conserva solo enteros positivos únicos en orden sin mutar la entrada), usarla para validar una selección importada sin ocultar errores del formulario, y registrar en `docs/ia.md` tres usos concretos de IA (prompt, fragmento recibido, revisión humana y prueba) incluyendo al menos una sugerencia rechazada con motivo y sin credenciales ni datos personales.
 
 **Dónde:**
--
+- `packages/dominio/normalizarIds.ts` → `normalizarIds(valor: unknown): number[]`.
+- `apps/web/app/equipos/page.tsx` → sección **Importar selección (JSON)** que aplica `normalizarIds` sobre una selección importada sin alterar la validación de errores del formulario de equipos.
+- `tests/normalizarIds.test.ts` → 3 pruebas unitarias en Vitest (`[2, "2", 0, -3, 1.5, true, 2, 9] -> [2, 9]`, no-arrays, `NaN`/`Infinity`, orden y `Object.freeze`).
+- `docs/ia.md` → registro de 3 usos puntuales de IA con prompt, fragmento, revisión, prueba y sugerencias rechazadas con su motivo.
 
 **Cómo se comprueba:**
--
+- `normalizarIds` pasó la validación del editor del taller (no convierte strings ni booleanos, descarta cero/negativos/decimales/`NaN` y elimina duplicados sin mutar).
+- `npm test` (`vitest run`) → **6 archivos, 22 de 22 pruebas en verde** (incluyendo `tests/normalizarIds.test.ts`).
+- `npm run lint`, `npm run format:check`, `npm run typecheck` y `npx --prefix apps/web tsc --noEmit` pasan sin errores.
+- En `/equipos` con `npm run dev`: pulsar **Normalizar selección** con `[2, "2", 0, -3, 1.5, true, 2, 9]` devuelve exactamente `[2, 9]`.
 
-**Decisión propia:**
+**Decisión propia:** se rechazó `valor.map(Number).filter(Boolean)` porque aceptaba strings (`"2"`), booleanos (`true`), negativos (`-3`), decimales (`1.5`), duplicados y lanzaba `TypeError` si no llegaba un array. Además `normalizarIds` se restringió únicamente a limpiar selecciones importadas en `/equipos` para no silenciar errores de entrada del usuario en los formularios. Commit `<pendiente>`.
 
 ---
 

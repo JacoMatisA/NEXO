@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { normalizarIds } from "../../../../packages/dominio/normalizarIds";
 import { useSesion } from "../../context/sesion";
 import {
   actualizarAsignacion,
@@ -54,8 +55,27 @@ export default function MisEquipos() {
   // Formularios
   const [nombreEquipo, setNombreEquipo] = useState("");
   const [idsEquipo, setIdsEquipo] = useState("1, 2, 3");
+  const [importacionTexto, setImportacionTexto] = useState('[2, "2", 0, -3, 1.5, true, 2, 9]');
+  const [idsImportados, setIdsImportados] = useState<number[] | null>(null);
+  const [errorImportacion, setErrorImportacion] = useState("");
   const [asigEquipoId, setAsigEquipoId] = useState("");
   const [asigMisionId, setAsigMisionId] = useState("1");
+
+  function onImportarSeleccion(e: FormEvent) {
+    e.preventDefault();
+    setErrorImportacion("");
+    try {
+      const parsed: unknown = JSON.parse(importacionTexto);
+      const limpios = normalizarIds(parsed);
+      setIdsImportados(limpios);
+      if (limpios.length > 0) {
+        setIdsEquipo(limpios.join(", "));
+      }
+    } catch {
+      setIdsImportados(null);
+      setErrorImportacion("JSON inválido: ingresa un array como [2, 9]");
+    }
+  }
 
   const recargarListas = useCallback(async () => {
     if (!token) return;
@@ -155,6 +175,25 @@ export default function MisEquipos() {
           </button>
         </div>
       )}
+
+      <section aria-labelledby="titulo-importar">
+        <h2 id="titulo-importar">Importar selección (JSON)</h2>
+        <form onSubmit={onImportarSeleccion}>
+          <input
+            type="text"
+            aria-label="Selección JSON de IDs"
+            value={importacionTexto}
+            onChange={(e) => setImportacionTexto(e.target.value)}
+          />
+          <button type="submit">Normalizar selección</button>
+        </form>
+        {errorImportacion && <p role="alert">{errorImportacion}</p>}
+        {idsImportados !== null && (
+          <p role="status">
+            IDs válidos importados: {idsImportados.length > 0 ? `[${idsImportados.join(", ")}]` : "[] (ninguno válido)"}
+          </p>
+        )}
+      </section>
 
       <section aria-labelledby="titulo-equipos">
         <h2 id="titulo-equipos">Equipos ({equipos.length})</h2>
