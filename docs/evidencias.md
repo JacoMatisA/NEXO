@@ -348,21 +348,24 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - `npm --prefix apps/web run build` (`next build`) compiló sin errores de TypeScript (`exit code 0`).
 - En la app (`cd apps/web && npm run dev`): registrar o iniciar sesión en `/ingresar` muestra el alias en la cabecera y carga automáticamente `/equipos`; pulsar **Salir** revoca el token (`204`) y limpia la sesión; si se activa *Offline* al pulsar **Salir**, muestra error con botón **Reintentar**; un token revocado o inválido recibe `401` y limpia la sesión.
 
-**Decisión propia:** al iniciar sesión o registrarse se confirma el usuario con `obtenerUsuarioActual(sesion.token)` antes de guardar en Context y se mantiene el token exclusivamente en memoria (sin `localStorage` ni cookies) para reducir exposición a XSS; si `cerrarSesion` falla por red no se borra la sesión local hasta que el usuario reintente, mientras que un `401` sí limpia la sesión inmediatamente. Commit `<pendiente>`.
+**Decisión propia:** al iniciar sesión o registrarse se confirma el usuario con `obtenerUsuarioActual(sesion.token)` antes de guardar en Context y se mantiene el token exclusivamente en memoria (sin `localStorage` ni cookies) para reducir exposición a XSS; si `cerrarSesion` falla por red no se borra la sesión local hasta que el usuario reintente, mientras que un `401` sí limpia la sesión inmediatamente. Commit `11ce9cb` (PR `#18`, merge `dfbe2e6`).
 
 ---
 
 ## Módulo 5 · Formularios complejos
 
-**Requisito:**
+**Requisito:** definir `equipoSchema` con Zod (`nombre` recortado de 3 a 60 caracteres; `integrantes` como array de 2 a 4 enteros positivos únicos) y `leerFormulario(form)` usando `FormData` y `equipoSchema.safeParse`, y conectarlo con React Hook Form y `zodResolver` usando campos dinámicos, errores junto a cada campo y manejo de errores del servidor sin enviar datos si `success` es `false`.
 
 **Dónde:**
--
+- `apps/web/lib/formularioEquipo.ts` → `equipoSchema`, `leerFormulario(form: FormData)` y `equipoFormSchema` (esquema para `useFieldArray` con `zodResolver`).
+- `apps/web/components/PanelEquipo.tsx` → formulario con `useForm`, `zodResolver(equipoFormSchema)` y `useFieldArray` (campos dinámicos de integrantes con botones **Añadir integrante** y **Quitar**), mensajes de error junto a cada campo (`role="alert"`), validación final con `leerFormulario(formData)` antes de llamar a `crearEquipo` y manejo de errores del servidor (`400`, `401`, `409`).
 
 **Cómo se comprueba:**
--
+- `equipoSchema` y `leerFormulario` pasaron la validación del editor del taller (recorta `nombre`, convierte IDs de `FormData`, rechaza límites e IDs repetidos y entrega el resultado discriminado de Zod).
+- `npm --prefix apps/web run build` (`next build`) compila sin errores de TypeScript.
+- En `/formacion/1` con `npm run dev`: enviar un nombre corto (< 3 caracteres), un ID inválido o dos integrantes repetidos muestra los errores junto a cada campo sin disparar petición HTTP; con datos válidos y sesión activa crea el equipo en la API (`POST /equipos`) o muestra el error devuelto por el servidor.
 
-**Decisión propia:**
+**Decisión propia:** `useFieldArray` de React Hook Form requiere objetos en cada fila para asignar `key` estables, así que se separó `equipoFormSchema` (para el resolver del formulario) y al enviar se construye `FormData` y paso los datos por `leerFormulario(formData)` (que aplica `equipoSchema` y devuelve `integrantes: number[]`), garantizando que solo se envíe `data` a la API cuando `success` es `true`. Commit `<pendiente>`.
 
 ---
 
