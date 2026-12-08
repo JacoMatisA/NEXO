@@ -1,5 +1,8 @@
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { API_NEXO } from "./config";
+import { interpretarEquipo, type Equipo } from "./respuestaEquipo";
+
+export type { Equipo };
 
 export type Pagina<T> = {
   count: number;
@@ -11,16 +14,6 @@ export type Pagina<T> = {
 export type EntradaEquipo = {
   nombre: string;
   integrantes: number[];
-};
-
-export type Equipo = {
-  id: number;
-  usuarioId: number;
-  nombre: string;
-  integrantes: number[];
-  coste: number;
-  potencia: number;
-  roles: string[];
 };
 
 const API_BASE = API_NEXO.replace(/\/+$/, "");
@@ -78,5 +71,10 @@ export async function crearEquipo(token: string, datos: EntradaEquipo): Promise<
   if (!response.ok) {
     throw await leerError(response);
   }
-  return response.json();
+  const cuerpo: unknown = await response.json();
+  const interpretado = interpretarEquipo(cuerpo);
+  if (!interpretado.ok) {
+    throw new Error(interpretado.error);
+  }
+  return interpretado.equipo;
 }
