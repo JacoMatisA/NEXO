@@ -1,0 +1,55 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { consultarMision, type MisionGraphQL } from "../lib/consultas";
+
+export function DetalleMisionGraphQL({ misionId }: { misionId: number }) {
+  const [mision, setMision] = useState<MisionGraphQL | null>(null);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+
+  const cargar = useCallback(async () => {
+    setCargando(true);
+    setError("");
+    try {
+      const datos = await consultarMision(misionId);
+      setMision(datos);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setCargando(false);
+    }
+  }, [misionId]);
+
+  useEffect(() => {
+    void cargar();
+  }, [cargar]);
+
+  if (cargando) return <p role="status">Cargando detalle de misión (GraphQL)…</p>;
+  if (error) {
+    return (
+      <div role="alert">
+        <p>Error GraphQL al consultar misión: {error}</p>
+        <button type="button" onClick={() => void cargar()}>
+          Reintentar
+        </button>
+      </div>
+    );
+  }
+  if (!mision) return <p>Misión no encontrada.</p>;
+
+  return (
+    <section aria-labelledby="titulo-mision-gql">
+      <h2 id="titulo-mision-gql">{mision.nombre}</h2>
+      <p>Lugar: {mision.lugar.nombre}</p>
+      <h3>Héroes sugeridos por rol ({mision.heroes.length})</h3>
+      <ul>
+        {mision.heroes.map((h) => (
+          <li key={h.id}>
+            #{h.id} {h.nombre} · {h.rol}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

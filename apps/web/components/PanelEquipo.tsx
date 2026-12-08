@@ -5,11 +5,13 @@ import { useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
+import { asignarEquipo, type AsignacionGraphQL } from "../lib/consultas";
 import {
   equipoFormSchema,
   leerFormulario,
   type ValoresFormularioEquipo,
 } from "../lib/formularioEquipo";
+import { listarAsignaciones, type Asignacion } from "../lib/operaciones";
 import { crearEquipo, type Equipo } from "../lib/servicios";
 import { clasificarErrorApi, interpretarEquipo } from "../lib/respuestaEquipo";
 
@@ -25,6 +27,10 @@ export function PanelEquipo({ misionId }: Props) {
   const [guardando, setGuardando] = useState(false);
   const [errorServidor, setErrorServidor] = useState("");
   const [creado, setCreado] = useState<Equipo | null>(null);
+  const [asignando, setAsignando] = useState(false);
+  const [errorAsignar, setErrorAsignar] = useState("");
+  const [ultimaAsignacion, setUltimaAsignacion] = useState<AsignacionGraphQL | null>(null);
+  const [asignaciones, setAsignaciones] = useState<Asignacion[]>([]);
   const token = sesion?.token ?? tokenManual.trim();
 
   const {
@@ -81,6 +87,29 @@ export function PanelEquipo({ misionId }: Props) {
       setErrorServidor(clasificado.mensaje);
     } finally {
       setGuardando(false);
+    }
+  }
+
+  async function onAsignar() {
+    if (!creado) return;
+    setAsignando(true);
+    setErrorAsignar("");
+    try {
+      const asig = await asignarEquipo(token, {
+        equipoId: creado.id,
+        misionId,
+      });
+      setUltimaAsignacion(asig);
+      const lista = await listarAsignaciones(token);
+      setAsignaciones(lista);
+    } catch (e: unknown) {
+      const clasificado = clasificarErrorApi(e);
+      if (clasificado.tipo === "http" && clasificado.status === 401) {
+        limpiarSesion();
+      }
+      setErrorAsignar(clasificado.mensaje);
+    } finally {
+      setAsignando(false);
     }
   }
 
@@ -162,10 +191,34 @@ export function PanelEquipo({ misionId }: Props) {
         </div>
       )}
       {creado && (
-        <p role="status">
-          Equipo guardado: #{creado.id} · {creado.nombre} · coste {creado.coste} · potencia{" "}
-          {creado.potencia}
-        </p>
+        <div>
+          <p role="status">
+            Equipo guardado: #{creado.id} · {creado.nombre} · coste {creado.coste} · potencia{" "}
+            {creado.potencia}
+          </p>
+          <button
+            type="button"
+            className="boton-primario"
+            onClick={() => void onAsignar()}
+            disabled={asignando}
+          >
+            {asignando ? "Asignando…" : "Asignar"}
+          </button>
+          {errorAsignar && (
+            <div role="alert">
+              <p>Error GraphQL al asignar: {errorAsignar}</p>
+              <button type="button" onClick={() => void onAsignar()}>
+                Reintentar
+              </button>
+            </div>
+          )}
+          {ultimaAsignacion && (
+            <p role="status">
+              Asignación #{ultimaAsignacion.id} confirmada (equipo #{ultimaAsignacion.equipoId} →
+              misión #{ultimaAsignacion.misionId}). Total asignaciones: {asignaciones.length}.
+            </p>
+          )}
+        </div>
       )}
     </aside>
   );

@@ -384,21 +384,25 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - `npm run typecheck`, `npx --prefix apps/web tsc --noEmit` y `npm --prefix apps/web run build` pasan sin errores de tipos.
 - En `/formacion/1` con `npm run dev`: con sesión activa y datos válidos muestra el equipo validado; sin sesión muestra `Error HTTP 401: ...`; en modo *Offline* muestra `Error de red: ...`; si una respuesta no cumple `esEquipo`, muestra `Error de formato: la API devolvió una respuesta inválida`.
 
-**Decisión propia:** se implemento `esEquipo` como *type guard* puro con comprobaciones `in`, `Number.isInteger` y `Number.isFinite` (sin usar `as` ni `any`) y se agregó `clasificarErrorApi` como unión discriminada (`"http"` | `"formato"` | `"red"`) para separar claramente errores de contrato de errores HTTP o de red tanto en `servicios.ts` como en `operaciones.ts`. Commit `<pendiente>`.
+**Decisión propia:** se implemento `esEquipo` como *type guard* puro con comprobaciones `in`, `Number.isInteger` y `Number.isFinite` (sin usar `as` ni `any`) y se agregó `clasificarErrorApi` como unión discriminada (`"http"` | `"formato"` | `"red"`) para separar claramente errores de contrato de errores HTTP o de red tanto en `servicios.ts` como en `operaciones.ts`. Commit `d40e113` (PR `#20`, merge `9e5cfe7`).
 
 ---
 
 ## Módulo 5 · GraphQL
 
-**Requisito:**
+**Requisito:** implementar `consultarMision(id)` (`query Mision($id: Int!)` devolviendo `nombre`, `lugar { nombre }` y `heroes { id nombre rol }`) y `asignarEquipo(token, input)` (`mutation Asignar($input: AsignarInput!)` autenticada con `Bearer token` devolviendo `id`, `equipoId` y `misionId`) contra `POST /graphql`, rechazando `errors` incluso con HTTP `200`, y conectarlas al detalle de misión y al botón **Asignar** actualizando la lista y permitiendo reintentar ante errores, sin implementar esquemas ni resolvers.
 
 **Dónde:**
--
+- `apps/web/lib/consultas.ts` → `consultarMision(id)`, `asignarEquipo(token, input)` y `ejecutarGraphQL` usando `API_NEXO` de `apps/web/lib/config.ts` (leído desde `NEXT_PUBLIC_NEXO_API` en `.env.local`).
+- `apps/web/components/DetalleMisionGraphQL.tsx` y `apps/web/app/formacion/[id]/page.tsx` → muestran nombre de la misión, lugar y héroes sugeridos por rol con carga, error GraphQL y botón **Reintentar**.
+- `apps/web/components/PanelEquipo.tsx` → conecta el botón **Asignar** a `asignarEquipo(token, { equipoId, misionId })`, recarga `listarAsignaciones(token)` al terminar y muestra errores GraphQL con botón **Reintentar**.
 
 **Cómo se comprueba:**
--
+- `consultarMision` y `asignarEquipo` pasaron la validación del editor del taller (consulta válida contra esquema de prueba, variables y autorización de mutación, y rechazo de HTTP 200 con `errors`).
+- `npx --prefix apps/web tsc --noEmit` y `npm --prefix apps/web run build` compilan sin errores.
+- En `/formacion/1` (o `/formacion/2`) con `npm run dev`: carga el nombre de la misión, lugar y héroes desde `/api/nexo/v2/graphql`; tras guardar un equipo con sesión activa, pulsar **Asignar** ejecuta la mutación GraphQL, confirma la asignación y actualiza el total de asignaciones; si el equipo no cumple requisitos o ya está asignado, muestra el error de GraphQL con **Reintentar**.
 
-**Decisión propia:**
+**Decisión propia:** se centralizó la URL en `API_NEXO` (`apps/web/lib/config.ts`, leída de `.env.local`) y se encapsuló el envío en `ejecutarGraphQL` para inspeccionar `cuerpo.errors` incluso cuando HTTP responde `200`, conservando `extensions.status` cuando el servidor lo incluye. Commit `<pendiente>`.
 
 ---
 
