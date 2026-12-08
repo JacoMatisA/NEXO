@@ -440,21 +440,28 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - `npm run typecheck`, `npm run lint`, `npm run format:check` y `npm run build` pasan sin errores.
 - En `npm run dev` (laboratorio Vite): la formación muestra `motor: wasm` con su tiempo de carga en `ms`; pulsar **Probar fallo WASM** cambia a `motor: js-fallback` manteniendo el mismo resultado de potencia; pulsar **Recargar WASM** restaura el motor WASM.
 
-**Decisión propia:** aunque `potencia.wasm` pesa solo 57 bytes, al medir incluyendo descarga (`fetch`) e instanciación (`instantiateStreaming`), para sumar 4 héroes JavaScript puro (`mediaJS`) es más rápido y simple porque evita la latencia inicial de red/instanciación y el cruce JS↔WASM; WASM conviene cuando el cálculo CPU-intensivo amortiza ese coste inicial. El fallback automático garantiza que la app siga funcionando si falla la carga del binario. Commit `<pendiente>`.
+**Decisión propia:** aunque `potencia.wasm` pesa solo 57 bytes, al medir incluyendo descarga (`fetch`) e instanciación (`instantiateStreaming`), para sumar 4 héroes JavaScript puro (`mediaJS`) es más rápido y simple porque evita la latencia inicial de red/instanciación y el cruce JS↔WASM; WASM conviene cuando el cálculo CPU-intensivo amortiza ese coste inicial. El fallback automático garantiza que la app siga funcionando si falla la carga del binario. Commit `ed960f4` (PR `#23`, merge `7d01ffd`).
 
 ---
 
 ## Módulo 6 · Performance web
 
-**Requisito:**
+**Requisito:** implementar `crearCacheCatalogo(cargar)` con deduplicación de peticiones en vuelo, reutilización de resultados exitosos, `invalidar()` sin que peticiones antiguas sobrescriban la caché nueva y reintento tras errores; usarla únicamente para el catálogo público con un botón **Actualizar** que invalide, añadir pruebas unitarias y documentar métricas de laboratorio (Lighthouse: LCP, CLS, TBT/INP) y limitaciones frente a datos de campo.
 
 **Dónde:**
--
+- `apps/web/lib/cacheCatalogo.ts` → `crearCacheCatalogo<T>(cargar)` (con contador de versión `version` para evitar condiciones de carrera), `cargarTodosLosHeroes()` y `cacheCatalogoPublico`.
+- `apps/web/components/FiltrosCatalogo.tsx` → usa `cacheCatalogoPublico` en lecturas cliente (p. ej. `/formacion/[id]`), incluye el botón **Actualizar** que ejecuta `invalidar()` + `obtener()` y mide `ultimaCargaMs` con `performance.now()`.
+- `apps/web/app/formacion/[id]/page.tsx` → reutiliza `<FiltrosCatalogo />` respaldado por `cacheCatalogoPublico` (sin duplicar peticiones al navegar entre misiones).
+- `tests/cacheCatalogo.test.ts` → 4 pruebas de Vitest validando deduplicación simultánea, reutilización, invalidación, reintento tras error y protección contra respuestas pendientes obsoletas.
 
 **Cómo se comprueba:**
--
+- `crearCacheCatalogo` pasó la validación del editor del taller (dos lecturas simultáneas hacen una carga, invalidación fuerza recarga, error permite reintentar y pendiente antigua no pisa la nueva).
+- `npm test` (`vitest run`) → **19 de 19 pruebas en verde** (incluyendo las 4 de `tests/cacheCatalogo.test.ts`).
+- `npm run lint`, `npm run format:check`, `npx --prefix apps/web tsc --noEmit` y `npm --prefix apps/web run build` pasan sin errores.
+- En DevTools → Network navegando entre `/formacion/1` y `/formacion/2`: la primera visita descarga las 3 páginas de `/heroes?pagina=1..3`; la segunda lectura desde caché toma ~0 ms con **0 peticiones HTTP nuevas**; pulsar **Actualizar** invalida y vuelve a consultar la API.
+- Nota de laboratorio vs campo: las mediciones locales de Lighthouse (ejecutar 3 corridas sobre `npm run build && npm start` en ventana incógnito) reportan métricas de laboratorio (LCP, CLS, TBT como aproximación a INP) pero no sustituyen datos reales de usuarios (CrUX / RUM).
 
-**Decisión propia:**
+**Decisión propia:** la caché en memoria se limita estrictamente al catálogo público (`cacheCatalogoPublico`) y nunca se usa para `/equipos` ni `/asignaciones` (datos privados por sesión), evitando fugas entre usuarios. Se usó un contador `version` en lugar de comparar referencias de promesas para descartar de forma determinista cualquier respuesta tardía tras `invalidar()`. Commit `<pendiente>`.
 
 ---
 
