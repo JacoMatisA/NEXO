@@ -22,8 +22,24 @@ export function DetalleMisionGraphQL({ misionId }: { misionId: number }) {
   }, [misionId]);
 
   useEffect(() => {
-    void cargar();
-  }, [cargar]);
+    let activo = true;
+    consultarMision(misionId)
+      .then((datos) => {
+        if (!activo) return;
+        setMision(datos);
+        setError("");
+      })
+      .catch((e: unknown) => {
+        if (!activo) return;
+        setError(e instanceof Error ? e.message : String(e));
+      })
+      .finally(() => {
+        if (activo) setCargando(false);
+      });
+    return () => {
+      activo = false;
+    };
+  }, [misionId]);
 
   if (cargando) return <p role="status">Cargando detalle de misión (GraphQL)…</p>;
   if (error) {

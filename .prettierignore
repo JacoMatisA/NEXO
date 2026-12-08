@@ -8,4 +8,6 @@ plantillas
 tests/e2e
 playwright.config.ts
 README.md
+GEMINI.md
+PROJECT_STATE.md
 wasm

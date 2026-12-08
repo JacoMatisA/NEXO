@@ -96,10 +96,30 @@ export default function MisEquipos() {
   }, [token, limpiarSesion]);
 
   useEffect(() => {
-    if (sesion?.token) {
-      void recargarListas();
-    }
-  }, [sesion?.token, recargarListas]);
+    const tokenActivo = sesion?.token;
+    if (!tokenActivo) return;
+    let activo = true;
+    Promise.all([listarEquipos(tokenActivo), listarAsignaciones(tokenActivo)])
+      .then(([eqs, asigs]) => {
+        if (!activo) return;
+        setEquipos(eqs);
+        setAsignaciones(asigs);
+        setError("");
+      })
+      .catch((e: unknown) => {
+        if (!activo) return;
+        if (e instanceof Error && "status" in e && (e as { status?: number }).status === 401) {
+          limpiarSesion();
+        }
+        setError(formatearError(e));
+      })
+      .finally(() => {
+        if (activo) setCargando(false);
+      });
+    return () => {
+      activo = false;
+    };
+  }, [sesion?.token, limpiarSesion]);
 
   async function ejecutarOperacion(accion: () => Promise<void>, mensajeExito: string) {
     if (!token) {

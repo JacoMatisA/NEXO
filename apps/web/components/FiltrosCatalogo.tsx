@@ -36,10 +36,28 @@ export function FiltrosCatalogo({ heroes: heroesIniciales }: { heroes?: Heroe[] 
   }, []);
 
   useEffect(() => {
-    if (!heroesIniciales) {
-      void cargarDesdeCache(false);
-    }
-  }, [heroesIniciales, cargarDesdeCache]);
+    if (heroesIniciales) return;
+    let activo = true;
+    const inicio = performance.now();
+    cacheCatalogoPublico
+      .obtener()
+      .then((lista) => {
+        if (!activo) return;
+        setHeroes(lista);
+        setError("");
+        setUltimaCargaMs(Number((performance.now() - inicio).toFixed(1)));
+      })
+      .catch((e: unknown) => {
+        if (!activo) return;
+        setError(e instanceof Error ? e.message : String(e));
+      })
+      .finally(() => {
+        if (activo) setCargando(false);
+      });
+    return () => {
+      activo = false;
+    };
+  }, [heroesIniciales]);
 
   const rolesDisponibles = [...new Set(heroes.map((h) => h.rol))];
   const visibles = filtrarHeroes(heroes, nombre).filter(
