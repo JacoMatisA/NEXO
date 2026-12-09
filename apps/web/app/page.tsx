@@ -127,6 +127,11 @@ export default async function Campana() {
                     display: "flex",
                     flexDirection: "column",
                     gap: "0.5rem",
+                    color: "#f4f7f5",
+                    backgroundImage:
+                      "linear-gradient(180deg, rgba(11, 20, 17, 0.72), rgba(11, 20, 17, 0.92)), url('https://frontend-ucaldas-yanethm.fly.dev/imagenes/nexo/ciudad-misiones.png')",
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
                   }}
                 >
                   <p style={{ margin: 0, fontSize: "0.85rem", opacity: 0.85 }}>

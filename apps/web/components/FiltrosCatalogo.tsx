@@ -5,11 +5,13 @@ import { useCallback, useEffect, useState } from "react";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { serializarFiltros } from "../../../packages/dominio/filtros";
 import type { Heroe } from "../../../packages/dominio/tipos";
+import { useEquipo } from "../context/equipo";
 import { cacheCatalogoPublico } from "../lib/cacheCatalogo";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
 export function FiltrosCatalogo({ heroes: heroesIniciales }: { heroes?: Heroe[] }) {
   const searchParams = useSearchParams();
+  const { ids, despachar } = useEquipo();
   const [heroes, setHeroes] = useState<Heroe[]>(heroesIniciales ?? []);
   const [cargando, setCargando] = useState(!heroesIniciales);
   const [error, setError] = useState("");
@@ -117,10 +119,30 @@ export function FiltrosCatalogo({ heroes: heroesIniciales }: { heroes?: Heroe[] 
       {!cargando && visibles.length === 0 ? (
         <p>Sin héroes</p>
       ) : (
-        <div className="catalogo">
-          {visibles.map((heroe) => (
-            <TarjetaHeroe key={heroe.id} heroe={heroe} />
-          ))}
+        <div
+          className="catalogo"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+            gap: "1rem",
+          }}
+        >
+          {visibles.map((heroe) => {
+            const seleccionada = ids.includes(heroe.id);
+            return (
+              <TarjetaHeroe
+                key={heroe.id}
+                heroe={heroe}
+                seleccionada={seleccionada}
+                lleno={ids.length >= 4}
+                onAlternar={(h) =>
+                  despachar(
+                    seleccionada ? { tipo: "retirar", id: h.id } : { tipo: "añadir", id: h.id }
+                  )
+                }
+              />
+            );
+          })}
         </div>
       )}
     </section>

@@ -1,10 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
+import { resumirEquipo } from "../../../packages/dominio/resumir";
+import type { Heroe } from "../../../packages/dominio/tipos";
 import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
+import { cacheCatalogoPublico } from "../lib/cacheCatalogo";
 import { asignarEquipo, type AsignacionGraphQL } from "../lib/consultas";
 import {
   equipoFormSchema,
@@ -17,12 +20,21 @@ import { clasificarErrorApi, interpretarEquipo } from "../lib/respuestaEquipo";
 
 type Props = {
   misionId: number;
+  presupuesto?: number;
+  objetivo?: number;
+  rolesRequeridos?: string[];
 };
 
-// Panel lateral de la formación: formulario con React Hook Form + Zod y campos dinámicos.
-export function PanelEquipo({ misionId }: Props) {
+// Panel lateral de la formación: resumen en vivo + formulario React Hook Form + Zod.
+export function PanelEquipo({
+  misionId,
+  presupuesto = 100,
+  objetivo = 0,
+  rolesRequeridos = [],
+}: Props) {
   const { ids } = useEquipo();
   const { sesion, limpiarSesion } = useSesion();
+  const [catalogo, setCatalogo] = useState<Heroe[]>([]);
   const [tokenManual, setTokenManual] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [errorServidor, setErrorServidor] = useState("");
@@ -49,10 +61,41 @@ export function PanelEquipo({ misionId }: Props) {
     },
   });
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, remove, replace } = useFieldArray({
     control,
     name: "integrantes",
   });
+
+  useEffect(() => {
+    let activo = true;
+    cacheCatalogoPublico
+      .obtener()
+      .then((lista) => {
+        if (activo) setCatalogo(lista);
+      })
+      .catch(() => {
+        // El error se muestra en el catálogo
+      });
+    return () => {
+      activo = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (ids.length > 0) {
+      replace(ids.map((id) => ({ heroeId: id })));
+    }
+  }, [ids, replace]);
+
+  const heroesSeleccionados = ids
+    .map((id) => catalogo.find((h) => h.id === id))
+    .filter((h): h is Heroe => Boolean(h));
+  const resumen = resumirEquipo(heroesSeleccionados);
+  const excedePresupuesto = resumen.coste > presupuesto;
+  const faltaPotencia = objetivo > 0 && resumen.potencia < objetivo;
+  const rolesFaltantes = rolesRequeridos.filter(
+    (req) => !resumen.roles.some((r) => r.toLocaleLowerCase() === req.toLocaleLowerCase())
+  );
 
   async function onSubmit(valores: ValoresFormularioEquipo) {
     setErrorServidor("");
@@ -121,6 +164,31 @@ export function PanelEquipo({ misionId }: Props) {
       <p className="kicker">
         Misión {misionId} · {fields.length} de 4 integrantes
       </p>
+
+      <section
+        aria-label="Resumen del escuadrón"
+        style={{
+          margin: "0.75rem 0 1rem",
+          padding: "0.75rem",
+          border: "1px solid var(--color-borde-fuerte, #6d897a)",
+          borderRadius: "var(--radio-md, 8px)",
+        }}
+      >
+        <p style={{ margin: "0 0 0.35rem" }}>
+          <strong>Presupuesto:</strong> {resumen.coste} / {presupuesto} créditos
+          {excedePresupuesto ? " (excedido)" : ""}
+        </p>
+        <p style={{ margin: "0 0 0.35rem" }}>
+          <strong>Potencia:</strong> {resumen.potencia}
+          {objetivo > 0 ? ` / ${objetivo} pts` : " pts"}
+          {faltaPotencia ? " (por debajo del objetivo)" : ""}
+        </p>
+        <p style={{ margin: 0 }}>
+          <strong>Roles cubiertos:</strong>{" "}
+          {resumen.roles.length > 0 ? resumen.roles.join(", ") : "Ninguno"}
+          {rolesFaltantes.length > 0 ? ` · Faltan: ${rolesFaltantes.join(", ")}` : ""}
+        </p>
+      </section>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div>
