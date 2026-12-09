@@ -206,18 +206,23 @@ function Central() {
 
   return (
     <main>
-      <header>
-        <p>RETO 04 / MI LABORATORIO</p>
+      <header className="superficie">
+        <p className="kicker">RETO 04 / MI LABORATORIO</p>
         <h1>NEXO · Central</h1>
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
         <p>
           Misión: {etiqueta.nombre} · Presupuesto: {etiqueta.presupuesto}{" "}
           créditos
         </p>
-        <button onClick={abrirDetalleMision}>Ver detalle de misión</button>
+        <button className="boton-primario" onClick={abrirDetalleMision}>
+          Ver detalle de misión
+        </button>
         {detalleMision && <p>{detalleMision}</p>}
         <p>Equipo: {ids.length} / 4</p>
-        <button onClick={() => setMostrarCatalogo((v) => !v)}>
+        <button
+          className="boton-primario"
+          onClick={() => setMostrarCatalogo((v) => !v)}
+        >
           {mostrarCatalogo ? "Ocultar catálogo" : "Mostrar catálogo"}
         </button>
       </header>
