@@ -9,9 +9,12 @@ export default function ErrorPage({
 }) {
   return (
     <main className="pagina" role="alert">
-      <h1>Algo salió mal</h1>
-      <p>{error.message || "Error inesperado al cargar esta vista."}</p>
-      <button type="button" onClick={reset}>
+      <h1>Conexión interrumpida</h1>
+      <p>
+        {error.message ||
+          "No se pudieron cargar los datos desde la API de NEXO. Puedes reintentar sin recargar la página."}
+      </p>
+      <button type="button" className="boton-primario" onClick={reset}>
         Reintentar
       </button>
     </main>

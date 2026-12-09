@@ -5,6 +5,15 @@ import type { NextConfig } from "next";
 // compartidos de packages/dominio y packages/estilos.
 const nextConfig: NextConfig = {
   turbopack: { root: path.join(__dirname, "../..") },
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "frontend-ucaldas-yanethm.fly.dev",
+        pathname: "/imagenes/nexo/**",
+      },
+    ],
+  },
 };
 
 export default nextConfig;
