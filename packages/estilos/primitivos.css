@@ -20,6 +20,8 @@
   --nexo-coral-400: #f19383; /* error y presupuesto excedido: #f19383 */
   --nexo-coral-200: #ffb5a9; /* texto de error: #ffb5a9 */
 
-  --nexo-fuente-texto: "DM Sans", system-ui, sans-serif; /* "DM Sans", con system-ui y sans-serif de respaldo */
-  --nexo-fuente-titulo: "Space Grotesk", system-ui, sans-serif; /* "Space Grotesk", con system-ui y sans-serif de respaldo */
+  --nexo-fuente-texto:
+    "DM Sans", system-ui, sans-serif; /* "DM Sans", con system-ui y sans-serif de respaldo */
+  --nexo-fuente-titulo:
+    "Space Grotesk", system-ui, sans-serif; /* "Space Grotesk", con system-ui y sans-serif de respaldo */
 }

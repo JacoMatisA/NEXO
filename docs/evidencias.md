@@ -204,13 +204,14 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - `labs/vite/src/App.tsx` → `onSeleccionar(id)`, estado `vistaCompacta` y renderizado de `<EstadoCatalogo />` para carga, error, estado vacío y vista compacta alternable con `<TarjetaHeroe />`.
 - `labs/vite/src/style.css` → foco visible (`button:focus-visible`), contraste y grid adaptable (`.catalogo`).
 - `packages/estilos/primitivos.css` y `packages/estilos/semanticos.css` → separación de tokens primitivos (`--nexo-*`) y semánticos (`--color-*`, `--fuente-*`) más el tema dorado `.tema-formacion`.
+- `packages/estilos/escalas.css`, `packages/estilos/base.css`, `packages/estilos/contraste.ts` y `tests/contraste.test.ts` → escalas fluidas, base global y verificación automática WCAG AA de la paleta.
 
 **Cómo se comprueba:**
 - Las pruebas automáticas de `EstadoCatalogo` pasaron en el editor (carga y error accesibles, lista vacía y nombres recibidos, y callbacks `onReintentar` y `onSeleccionar(id)`).
 - En la app con `npm run dev`: en modo *Offline* muestra el error (`Failed to fetch`) con botón **Reintentar**; al filtrar sin coincidencias muestra `Sin héroes`; al pulsar **Vista compacta** muestra los botones por héroe accesibles con ratón y teclado (`Tab` + `Enter`/`Espacio`).
 - `npm run typecheck` y `npm run build` pasan sin errores.
 
-**Decisión propia:** se agregó un botón para alternar entre **Ver tarjetas** (`TarjetaHeroe`) y **Vista compacta** (`EstadoCatalogo`) de modo que los héroes no se dupliquen en pantalla y aun así se puedan comprobar los cuatro estados de `EstadoCatalogo` (carga, error, vacío y lista) en la interfaz real. Además, separar tokens primitivos (`primitivos.css`) de tokens semánticos (`semanticos.css`) desacopla los componentes de los colores concretos: todos consumen `var(--color-acento)`, `var(--color-acento-hover)` y `var(--color-foco)`, de modo que añadir la clase `.tema-formacion` en un contenedor cambia todo el acento de lima a dorado por herencia CSS sin duplicar reglas ni modificar ningún componente. Commit `b8564fb` (PR `#11`, merge `cc0b5b4`).
+**Decisión propia:** se agregó un botón para alternar entre **Ver tarjetas** (`TarjetaHeroe`) y **Vista compacta** (`EstadoCatalogo`) de modo que los héroes no se dupliquen en pantalla y aun así se puedan comprobar los cuatro estados de `EstadoCatalogo` (carga, error, vacío y lista) en la interfaz real. Además, separar tokens primitivos (`primitivos.css`) de tokens semánticos (`semanticos.css`) desacopla los componentes de los colores concretos: todos consumen `var(--color-acento)`, `var(--color-acento-hover)` y `var(--color-foco)`, de modo que añadir la clase `.tema-formacion` en un contenedor cambia todo el acento de lima a dorado por herencia CSS sin duplicar reglas ni modificar ningún componente. Por último, `tests/contraste.test.ts` demostró que `--color-borde` (`#304243` sobre `#0c181a`) da solo `1.71` (suficiente para separadores decorativos, pero insuficiente para controles interactivos), por lo que los campos y botones secundarios usan `--color-borde-fuerte` (`#6d897a`), que supera el `3:1` de WCAG. Commit `b8564fb` (PR `#11`, merge `cc0b5b4`).
 
 ---
 
