@@ -8,6 +8,7 @@ export type Heroe = {
   velocidad: number;
   arte?: {
     retrato: string;
+    cuerpoCompleto?: string;
     columna: number;
     fila: number;
     columnas: number;
