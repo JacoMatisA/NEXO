@@ -1,74 +1,173 @@
-/* Estilos mínimos del esqueleto. Usan tus tokens cuando existen (pasos 30 a 35)
-   y un valor de respaldo mientras tanto. Al terminar, mueve lo que sirva a tus
-   módulos CSS y borra este archivo y su import en layout.tsx. */
+/* Layout global y controles de formulario de apps/web usando únicamente tokens CSS. */
 .pagina {
-  max-width: var(--ancho-maximo, 1440px);
+  max-width: var(--ancho-maximo);
   margin: 0 auto;
-  padding: var(--espacio-7, 3rem) var(--margen-pagina, 5%);
+  padding: var(--espacio-6) var(--margen-pagina) var(--espacio-8);
 }
+
 .cabecera-app {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--espacio-5, 1.5rem);
-  max-width: var(--ancho-maximo, 1440px);
+  gap: var(--espacio-5);
+  max-width: var(--ancho-maximo);
   margin: 0 auto;
-  padding: var(--espacio-5, 1.5rem) var(--margen-pagina, 5%);
+  padding: var(--espacio-5) var(--margen-pagina);
+  border-bottom: 1px solid var(--color-borde);
 }
+
 .cabecera-app nav {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--espacio-5, 1.5rem);
+  align-items: center;
+  gap: var(--espacio-5);
 }
+
 .cabecera-app a {
-  color: inherit;
+  color: var(--color-texto-suave);
   text-decoration: none;
+  font-size: var(--texto-sm);
+  transition: color var(--duracion-rapida) var(--curva-nexo);
 }
+
+.cabecera-app a:hover {
+  color: var(--color-texto);
+}
+
 .cabecera-app nav a[aria-current="page"] {
-  color: var(--color-acento, #5b7d1f);
+  color: var(--color-acento);
   text-decoration: underline;
   text-underline-offset: 6px;
 }
-.marca {
-  font-family: var(--fuente-titulo, inherit);
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: -0.04em;
+
+.marca-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
 }
+
+.marca {
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 700;
+  letter-spacing: var(--interletra-titulo);
+  color: var(--color-texto);
+  line-height: 1;
+}
+
+.marca-sub {
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-etiqueta);
+  color: var(--color-texto-tenue);
+  text-transform: uppercase;
+}
+
 .sesion-app {
   display: flex;
   align-items: center;
-  gap: var(--espacio-4, 1rem);
+  gap: var(--espacio-4);
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
 }
+
 .dos-columnas {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: var(--espacio-6, 2rem);
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--espacio-6);
   align-items: start;
 }
-.pendiente {
-  margin: var(--espacio-4, 1rem) 0;
-  padding: var(--espacio-5, 1.5rem);
-  border: 1px dashed var(--color-borde-fuerte, #6d897a);
-  border-radius: var(--radio-md, 8px);
-}
-.pendiente strong {
-  display: block;
-  font-size: var(--texto-sm, 0.8125rem);
-  letter-spacing: 0.04em;
-  color: var(--color-acento, #5b7d1f);
-}
-.pendiente p {
-  margin: var(--espacio-2, 0.5rem) 0 0;
-  line-height: 1.6;
-  max-width: 70ch;
-}
+
 .pie-app {
-  padding: var(--espacio-6, 2rem) var(--margen-pagina, 5%);
-  font-size: var(--texto-sm, 0.8125rem);
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
+  padding: var(--espacio-6) var(--margen-pagina);
+  border-top: 1px solid var(--color-borde);
+  font-size: var(--texto-sm);
+  color: var(--color-texto-tenue);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espacio-4);
 }
-@media (max-width: 900px) {
+
+/* Controles de formulario consistentes con WCAG AA (--color-borde-fuerte) */
+input[type="text"],
+input[type="search"],
+input[type="password"],
+input[type="number"],
+select,
+textarea {
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  padding: var(--espacio-3) var(--espacio-4);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-sm);
+  width: 100%;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-texto-tenue);
+}
+
+label {
+  display: block;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+  margin-bottom: var(--espacio-1);
+}
+
+fieldset {
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  padding: var(--espacio-4);
+  margin: var(--espacio-4) 0;
+}
+
+legend {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  padding: 0 var(--espacio-2);
+}
+
+button:not(.boton-primario) {
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  padding: var(--espacio-2) var(--espacio-4);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-sm);
+  cursor: pointer;
+  transition: border-color var(--duracion-rapida) var(--curva-nexo);
+}
+
+button:not(.boton-primario):hover:not(:disabled) {
+  border-color: var(--color-acento);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--color-acento);
+}
+
+[role="alert"] {
+  color: var(--color-texto-peligro);
+  border: 1px solid var(--color-peligro);
+  border-radius: var(--radio-md);
+  padding: var(--espacio-3) var(--espacio-4);
+  margin: var(--espacio-3) 0;
+  background: color-mix(in srgb, var(--color-peligro) 10%, transparent);
+}
+
+@media (max-width: 960px) {
   .dos-columnas {
     grid-template-columns: 1fr;
   }

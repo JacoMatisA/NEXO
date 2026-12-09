@@ -205,6 +205,7 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 - `labs/vite/src/style.css` → foco visible (`button:focus-visible`), contraste y grid adaptable (`.catalogo`).
 - `packages/estilos/primitivos.css` y `packages/estilos/semanticos.css` → separación de tokens primitivos (`--nexo-*`) y semánticos (`--color-*`, `--fuente-*`) más el tema dorado `.tema-formacion`.
 - `packages/estilos/escalas.css`, `packages/estilos/base.css`, `packages/estilos/contraste.ts` y `tests/contraste.test.ts` → escalas fluidas, base global y verificación automática WCAG AA de la paleta.
+- `apps/web/app/globals.css`, `apps/web/app/layout.tsx` y `apps/web/components/TarjetaHeroe.module.css` → integración de tokens y fuentes (`DM Sans` + `Space Grotesk` con `next/font/google`) y CSS Modules de tarjeta sin colores escritos a mano.
 
 **Cómo se comprueba:**
 - Las pruebas automáticas de `EstadoCatalogo` pasaron en el editor (carga y error accesibles, lista vacía y nombres recibidos, y callbacks `onReintentar` y `onSeleccionar(id)`).

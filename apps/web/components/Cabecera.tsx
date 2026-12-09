@@ -44,8 +44,9 @@ export function Cabecera() {
 
   return (
     <header className="cabecera-app">
-      <Link href="/" className="marca">
-        NEXO
+      <Link href="/" className="marca-bloque">
+        <span className="marca">NEXO</span>
+        <span className="marca-sub">Operations Network</span>
       </Link>
       <nav aria-label="Principal">
         {enlaces.map((enlace) => (

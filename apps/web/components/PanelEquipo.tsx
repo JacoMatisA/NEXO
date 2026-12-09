@@ -17,6 +17,7 @@ import {
 import { listarAsignaciones, type Asignacion } from "../lib/operaciones";
 import { crearEquipo, type Equipo } from "../lib/servicios";
 import { clasificarErrorApi, interpretarEquipo } from "../lib/respuestaEquipo";
+import styles from "./PanelEquipo.module.css";
 
 type Props = {
   misionId: number;
@@ -160,37 +161,34 @@ export function PanelEquipo({
     errors.integrantes?.message || errors.integrantes?.root?.message;
 
   return (
-    <aside className="panel-equipo" aria-label="Tu equipo">
-      <p className="kicker">
-        Misión {misionId} · {fields.length} de 4 integrantes
-      </p>
+    <aside className={styles.panel} aria-label="Tu equipo">
+      <div className={styles.cabecera}>
+        <p className="kicker" style={{ margin: 0 }}>
+          Planificador · Misión {misionId}
+        </p>
+        <span className={styles.estadoChip}>{fields.length}/4 integrantes</span>
+      </div>
 
-      <section
-        aria-label="Resumen del escuadrón"
-        style={{
-          margin: "0.75rem 0 1rem",
-          padding: "0.75rem",
-          border: "1px solid var(--color-borde-fuerte, #6d897a)",
-          borderRadius: "var(--radio-md, 8px)",
-        }}
-      >
-        <p style={{ margin: "0 0 0.35rem" }}>
-          <strong>Presupuesto:</strong> {resumen.coste} / {presupuesto} créditos
-          {excedePresupuesto ? " (excedido)" : ""}
+      <section aria-label="Resumen del escuadrón" className={styles.resumen}>
+        <p>
+          <strong>Presupuesto:</strong> {resumen.coste} / {presupuesto} créditos{" "}
+          {excedePresupuesto && <span className={styles.alertaTexto}>(excedido)</span>}
         </p>
-        <p style={{ margin: "0 0 0.35rem" }}>
+        <p>
           <strong>Potencia:</strong> {resumen.potencia}
-          {objetivo > 0 ? ` / ${objetivo} pts` : " pts"}
-          {faltaPotencia ? " (por debajo del objetivo)" : ""}
+          {objetivo > 0 ? ` / ${objetivo} pts` : " pts"}{" "}
+          {faltaPotencia && <span className={styles.alertaTexto}>(por debajo del objetivo)</span>}
         </p>
-        <p style={{ margin: 0 }}>
+        <p>
           <strong>Roles cubiertos:</strong>{" "}
           {resumen.roles.length > 0 ? resumen.roles.join(", ") : "Ninguno"}
-          {rolesFaltantes.length > 0 ? ` · Faltan: ${rolesFaltantes.join(", ")}` : ""}
+          {rolesFaltantes.length > 0 && (
+            <span className={styles.alertaTexto}> · Faltan: {rolesFaltantes.join(", ")}</span>
+          )}
         </p>
       </section>
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className={styles.formulario}>
         <div>
           <label htmlFor="nombre-equipo">Nombre del equipo</label>
           <input

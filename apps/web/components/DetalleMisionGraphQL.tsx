@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { consultarMision, type MisionGraphQL } from "../lib/consultas";
+import styles from "./DetalleMisionGraphQL.module.css";
 
 export function DetalleMisionGraphQL({ misionId }: { misionId: number }) {
   const [mision, setMision] = useState<MisionGraphQL | null>(null);
@@ -56,47 +57,64 @@ export function DetalleMisionGraphQL({ misionId }: { misionId: number }) {
   if (!mision) return <p>Misión no encontrada.</p>;
 
   return (
-    <section aria-labelledby="titulo-mision-gql" style={{ margin: "1rem 0 1.5rem" }}>
-      <h2 id="titulo-mision-gql">{mision.nombre}</h2>
-      <p>Lugar: {mision.lugar.nombre}</p>
-      <button
-        type="button"
-        onClick={() => setBriefingAbierto((abierto) => !abierto)}
-        aria-expanded={briefingAbierto}
-      >
-        {briefingAbierto ? "Ocultar briefing" : "Ver briefing de la misión"}
-      </button>
+    <section aria-labelledby="titulo-mision-gql">
+      <div className={styles.barra}>
+        <p id="titulo-mision-gql" className={styles.resumenLinea}>
+          Sector: <strong>{mision.lugar.nombre}</strong> · {mision.heroes.length} héroes sugeridos
+          por GraphQL
+        </p>
+        <button
+          type="button"
+          onClick={() => setBriefingAbierto((abierto) => !abierto)}
+          aria-expanded={briefingAbierto}
+        >
+          {briefingAbierto ? "Cerrar briefing ×" : "Objetivo y condiciones ↗"}
+        </button>
+      </div>
 
       {briefingAbierto && (
         <div
           role="dialog"
-          aria-label={`Briefing de ${mision.nombre}`}
-          style={{
-            marginTop: "0.75rem",
-            padding: "1rem",
-            border: "1px solid var(--color-borde-fuerte, #6d897a)",
-            borderRadius: "var(--radio-md, 8px)",
-          }}
+          aria-label={`Expediente de ${mision.nombre}`}
+          className={styles.dialogo}
         >
-          <p style={{ marginTop: 0 }}>
-            <strong>Sector:</strong> {mision.lugar.nombre}
-          </p>
-          <p>
-            <strong>Condiciones:</strong> escuadrón de hasta 4 héroes únicos respetando el
-            presupuesto de créditos de la misión.
-          </p>
-          <p>
-            <strong>Fórmula de potencia:</strong> promedio de (fuerza + inteligencia + velocidad) /
-            3 por cada integrante, sumado y redondeado al final.
-          </p>
-          <h3>Héroes sugeridos por rol ({mision.heroes.length})</h3>
-          <ul>
-            {mision.heroes.map((h) => (
-              <li key={h.id}>
-                #{h.id} {h.nombre} · {h.rol}
-              </li>
-            ))}
-          </ul>
+          <div className={styles.banner}>
+            <div>
+              <p className="kicker">Expediente de misión / {String(misionId).padStart(2, "0")}</p>
+              <h3>{mision.nombre}</h3>
+              <p className={styles.resumenLinea}>{mision.lugar.nombre} · Ciudad Nexo</p>
+            </div>
+            <button type="button" onClick={() => setBriefingAbierto(false)}>
+              Cerrar ×
+            </button>
+          </div>
+
+          <div className={styles.cuerpo}>
+            <p className={styles.resumenLinea}>
+              <strong>Condiciones para completar la misión:</strong> elige de 2 a 4 héroes únicos,
+              respeta el presupuesto máximo de créditos, cubre los roles obligatorios y supera la
+              potencia mínima.
+            </p>
+
+            <details className={styles.formula}>
+              <summary>¿Cómo se calcula la potencia?</summary>
+              <p className={styles.resumenLinea}>
+                Cada héroe aporta el promedio de (fuerza + inteligencia + velocidad) / 3; la
+                potencia del escuadrón suma todos los integrantes y se redondea al final.
+              </p>
+            </details>
+
+            <div>
+              <p className="kicker">Héroes sugeridos por rol ({mision.heroes.length})</p>
+              <ul className={styles.listaSugeridos}>
+                {mision.heroes.map((h) => (
+                  <li key={h.id} className={styles.chipSugerido}>
+                    #{h.id} {h.nombre} · {h.rol}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
       )}
     </section>

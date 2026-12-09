@@ -3,6 +3,7 @@ import Link from "next/link";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { cargarCatalogoServidor } from "../lib/catalogoServidor";
 import { API_NEXO } from "../lib/config";
+import styles from "./Campana.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -17,29 +18,26 @@ type MisionCatalogo = {
   descripcion?: string;
 };
 
-type LugarCatalogo = {
-  id: number;
-  nombre: string;
-};
-
 function esRegistro(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === "object" && valor !== null;
 }
 
-function leerMisiones(datos: unknown): {
+function leerDatosCampana(datos: unknown): {
   misiones: MisionCatalogo[];
   lugares: Map<number, string>;
+  totalHeroes: number;
 } {
   const lugares = new Map<number, string>();
   if (!esRegistro(datos)) {
-    return { misiones: [], lugares };
+    return { misiones: [], lugares, totalHeroes: 0 };
   }
+
+  const totalHeroes = Array.isArray(datos.heroes) ? datos.heroes.length : 0;
 
   if (Array.isArray(datos.lugares)) {
     for (const item of datos.lugares) {
       if (esRegistro(item) && typeof item.id === "number" && typeof item.nombre === "string") {
-        const lugar: LugarCatalogo = { id: item.id, nombre: item.nombre };
-        lugares.set(lugar.id, lugar.nombre);
+        lugares.set(item.id, item.nombre);
       }
     }
   }
@@ -68,92 +66,124 @@ function leerMisiones(datos: unknown): {
     }
   }
 
-  return { misiones, lugares };
+  return { misiones, lugares, totalHeroes };
 }
 
 // Campaña: portada y tarjetas de misión cargadas en el servidor.
 export default async function Campana() {
   const catalogo = await cargarCatalogoServidor(API_NEXO);
-  const { misiones, lugares } = leerMisiones(catalogo);
+  const { misiones, lugares, totalHeroes } = leerDatosCampana(catalogo);
   const primeraMisionId = misiones[0]?.id ?? 1;
 
   return (
     <main className="pagina">
-      <section aria-labelledby="titulo-portada">
-        <p className="kicker">Ciudad Nexo / Sector 07</p>
-        <h1 id="titulo-portada">Forma tu escuadrón. Protege la ciudad.</h1>
-        <p>
-          Coordina héroes según su rol, respeta el presupuesto de créditos y alcanza el objetivo de
-          potencia en cada sector de Ciudad Nexo.
-        </p>
-        <div style={{ margin: "1.25rem 0" }}>
-          <Image
-            src="https://frontend-ucaldas-yanethm.fly.dev/imagenes/nexo/guardianes.png"
-            alt="Guardianes de Ciudad Nexo, Sector 07"
-            width={1200}
-            height={420}
-            priority
-            sizes="(max-width: 900px) 100vw, 1200px"
-            style={{ width: "100%", height: "auto", borderRadius: "8px", display: "block" }}
-          />
+      <section className={styles.hero} aria-labelledby="titulo-portada">
+        <Image
+          src="https://frontend-ucaldas-yanethm.fly.dev/imagenes/nexo/guardianes.png"
+          alt="Guardianes de Ciudad Nexo, Sector 07"
+          width={1440}
+          height={640}
+          priority
+          sizes="(max-width: 900px) 100vw, 1440px"
+          className={styles.heroImagen}
+        />
+        <div className={styles.heroVelo} aria-hidden="true" />
+
+        <div className={styles.heroContenido}>
+          <p className="kicker">Ciudad Nexo / Sector 07</p>
+          <h1 id="titulo-portada" className={styles.heroTitulo}>
+            El mañana necesita <span className={styles.heroAcento}>un equipo.</span>
+          </h1>
+          <p className={styles.heroSubtitulo}>
+            Elige a quienes harán la diferencia. Forma tu escuadrón. Protege la ciudad.
+          </p>
+          <Link href={`/formacion/${primeraMisionId}`} className="boton-primario">
+            Elegir una misión ↗
+          </Link>
         </div>
-        <Link href={`/formacion/${primeraMisionId}`} className="boton-primario">
-          Iniciar primera misión
-        </Link>
+
+        <div className={styles.heroPie}>
+          <span>01 / Protocolo Amanecer</span>
+          <span>
+            {totalHeroes || 18} agentes · {misiones.length} misiones
+          </span>
+        </div>
       </section>
 
-      <section aria-labelledby="titulo-misiones" style={{ marginTop: "2.5rem" }}>
-        <h2 id="titulo-misiones">Misiones activas ({misiones.length})</h2>
+      <div className={styles.bandaEditorial}>
+        <span className={styles.bandaEtiqueta}>Un universo original</span>
+        <p className={styles.bandaFrase}>Distintos poderes. Un mismo propósito.</p>
+        <span className={styles.bandaEtiqueta}>Reto 04 / Frontend</span>
+      </div>
+
+      <section id="misiones" className={styles.seccionMisiones} aria-labelledby="titulo-misiones">
+        <div className={styles.cabeceraSeccion}>
+          <div>
+            <p className="kicker">01 / El objetivo</p>
+            <h2 id="titulo-misiones">La ciudad no espera.</h2>
+          </div>
+          <p className={styles.notaSeccion}>
+            Conoce el objetivo y sus condiciones. Abre una misión antes de reunir a tu equipo.
+          </p>
+        </div>
+
         {misiones.length === 0 ? (
           <p>No hay misiones disponibles en este momento.</p>
         ) : (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-              gap: "1.25rem",
-              marginTop: "1rem",
-            }}
-          >
+          <div className={styles.gridMisiones}>
             {misiones.map((mision) => {
               const nombreLugar = mision.lugarId ? lugares.get(mision.lugarId) : undefined;
+              const codigo = String(mision.id).padStart(2, "0");
               return (
-                <article
-                  key={mision.id}
-                  style={{
-                    border: "1px solid var(--color-borde-fuerte, #6d897a)",
-                    borderRadius: "var(--radio-md, 8px)",
-                    padding: "1.25rem",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "0.5rem",
-                    color: "#f4f7f5",
-                    backgroundImage:
-                      "linear-gradient(180deg, rgba(11, 20, 17, 0.72), rgba(11, 20, 17, 0.92)), url('https://frontend-ucaldas-yanethm.fly.dev/imagenes/nexo/ciudad-misiones.png')",
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                  }}
-                >
-                  <p style={{ margin: 0, fontSize: "0.85rem", opacity: 0.85 }}>
-                    Misión #{mision.id}
-                    {nombreLugar ? ` · ${nombreLugar}` : ""}
-                    {mision.riesgo ? ` · Riesgo ${mision.riesgo}` : ""}
-                  </p>
-                  <h3 style={{ margin: 0 }}>{mision.nombre}</h3>
-                  {mision.descripcion && <p style={{ margin: 0 }}>{mision.descripcion}</p>}
-                  <p style={{ margin: "0.25rem 0 0" }}>
-                    <strong>Presupuesto:</strong> {mision.presupuesto} créditos ·{" "}
-                    <strong>Objetivo:</strong> {mision.objetivo} pts
-                  </p>
-                  <p style={{ margin: 0 }}>
-                    <strong>Roles requeridos:</strong>{" "}
-                    {mision.rolesRequeridos.length > 0
-                      ? mision.rolesRequeridos.join(", ")
-                      : "Libre"}
-                  </p>
-                  <div style={{ marginTop: "0.5rem" }}>
-                    <Link href={`/formacion/${mision.id}`} className="boton-primario">
-                      Formar escuadrón →
+                <article key={mision.id} className={styles.tarjetaMision}>
+                  <div className={styles.bannerMision}>
+                    {mision.riesgo && (
+                      <span className={styles.chipRiesgo}>Riesgo {mision.riesgo.toLowerCase()}</span>
+                    )}
+                    {nombreLugar && <span className={styles.chipRiesgo}>{nombreLugar}</span>}
+                  </div>
+
+                  <div className={styles.cuerpoMision}>
+                    <div>
+                      <p className={styles.codigoMision}>Operación {codigo}</p>
+                      <h3 className={styles.tituloMision}>{mision.nombre}</h3>
+                    </div>
+
+                    {mision.descripcion && (
+                      <p className={styles.descripcionMision}>{mision.descripcion}</p>
+                    )}
+
+                    <div className={styles.metricasMision}>
+                      <div>
+                        <span className={styles.metricaValor}>2–4</span>
+                        <span className={styles.metricaEtiqueta}>héroes</span>
+                      </div>
+                      <div>
+                        <span className={styles.metricaValor}>{mision.presupuesto}</span>
+                        <span className={styles.metricaEtiqueta}>créditos máx.</span>
+                      </div>
+                      <div>
+                        <span className={styles.metricaValor}>{mision.objetivo}</span>
+                        <span className={styles.metricaEtiqueta}>potencia mín.</span>
+                      </div>
+                    </div>
+
+                    <div className={styles.filaRoles}>
+                      <span>Necesitas</span>
+                      {mision.rolesRequeridos.length > 0 ? (
+                        mision.rolesRequeridos.map((rol) => (
+                          <span key={rol} className={styles.chipRol}>
+                            {rol}
+                          </span>
+                        ))
+                      ) : (
+                        <span className={styles.chipRol}>Libre</span>
+                      )}
+                    </div>
+
+                    <Link href={`/formacion/${mision.id}`} className={styles.enlaceMision}>
+                      <span>Ver briefing y formar equipo</span>
+                      <span aria-hidden="true">↗</span>
                     </Link>
                   </div>
                 </article>
