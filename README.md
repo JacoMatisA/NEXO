@@ -1,62 +1,132 @@
-# NEXO · Taller guiado
+# NEXO · Aplicación Frontend
 
-Base ejecutable del laboratorio Vite. Durante el taller construyes el frontend Next.js y consumes la API docente. La docente proporciona el backend, la autenticación del servidor y la base de datos; no debes implementarlos. Consulta /guias/nexo-api-estudiante.md para usar la API v2.
+Aplicación web para la gestión de héroes, equipos y misiones del taller NEXO, construida de forma incremental en TypeScript, React, Vite y Next.js (App Router), consumiendo la API docente v1/v2 sin implementar backend ni base de datos propios.
 
-## Inicio
+- **Aplicación publicada (HTTPS):** https://nexo-silk-theta.vercel.app
+- **Documentación de entrega:**
+  - Índice de 29 pasos: `docs/evidencias.md`
+  - Publicación, prueba de humo y rollback: `docs/despliegue.md`
+  - Registro de uso de IA: `docs/ia.md`
+  - Incidencias y feedback del README: `docs/profesionalizacion.md`
 
-Usa Node 22.12 o superior. Abre esta carpeta en VS Code y ejecuta en su terminal:
+---
 
-```sh
-npm install
+## Requisitos previos
+
+- **Node.js 22.12 o superior** (recomendado Node 22 LTS o 24).
+- **npm** incluido con Node.js.
+- **Git** para clonar el repositorio.
+
+---
+
+## Instalación y ejecución desde cero
+
+> **Nota sobre la estructura:** todo el proyecto vive en **un único repositorio** (no hace falta clonar ni crear repositorios aparte). Los tres entornos ejecutables (`apps/web`, el laboratorio raíz `labs/vite` y `labs/signals`) conviven en carpetas distintas dentro de `nexo-taller/`, cada uno con su propio `package.json` y `package-lock.json`.
+
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/JacoMatisA/nexo-taller.git
+cd nexo-taller
+```
+
+### 2. Aplicación principal (`apps/web` · Next.js 16.5)
+
+Crea el archivo `apps/web/.env.local` con la URL de la API docente v2 (no se sube a Git):
+
+```env
+NEXT_PUBLIC_NEXO_API=https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2
+```
+
+Instala dependencias de forma reproducible y levanta el servidor local:
+
+```bash
+npm --prefix apps/web ci
+npm --prefix apps/web run dev
+```
+
+Abre `http://localhost:3000`. Rutas principales:
+- `/catalogo` (catálogo SSR con filtros cliente)
+- `/heroes/1` (detalle dinámico de héroe)
+- `/info` (página estática)
+- `/ingresar` (registro e inicio de sesión; token solo en memoria)
+- `/equipos` (CRUD de equipos y asignaciones + importación segura JSON)
+- `/formacion/1` (detalle de misión con GraphQL y caché pública)
+
+### 3. Laboratorio raíz (`labs/vite` + `packages/dominio` + pruebas Vitest)
+
+```bash
+npm ci
 npm run dev
 ```
 
-Abre la URL que indica Vite. Debes ver 18 héroes o un error con reintento. Guarda package-lock.json y usa npm ci en las siguientes instalaciones.
+Abre la URL que indica Vite (por defecto `http://localhost:5173`).
 
-## Cada paso
+### 4. Laboratorio aislado de Signals (`labs/signals`)
 
-1. Completa el archivo en la guía.
-2. Ejecuta sus pruebas cuando estén disponibles.
-3. Crea o reemplaza el archivo en la ruta indicada, sin borrar tu trabajo previo.
-4. Importa el módulo donde se indica y comprueba el cambio visible.
-5. Ejecuta npm run typecheck y npm run build.
+```bash
+npm --prefix labs/signals ci
+npm --prefix labs/signals run dev
+```
 
-Las pruebas del navegador cubren casos de funciones, no sustituyen TypeScript, integración, seguridad ni revisión docente. Los pasos locales requieren pruebas en tu proyecto.
+---
 
-## Estructura final
+## Verificación de calidad y pruebas
+
+Ejecuta los mismos controles que corre GitHub Actions (`.github/workflows/ci.yml`):
+
+```bash
+# Raíz (lint, formato, tipos, pruebas unitarias/componentes y build Vite)
+npm run lint
+npm run format:check
+npm run typecheck
+npm test -- --run
+npm run build
+
+# Aplicación Next.js (lint, tipos y build)
+npm --prefix apps/web run lint
+npx --prefix apps/web tsc --noEmit
+npm --prefix apps/web run build
+
+# Laboratorio Signals (lint y build)
+npm --prefix labs/signals run lint
+npm --prefix labs/signals run build
+
+# Prueba de humo sobre la publicación en Vercel (Node.js)
+node scripts/comprobarPublicacion.ts https://nexo-silk-theta.vercel.app https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2
+```
+
+---
+
+## Estructura del repositorio
 
 ```text
 nexo-taller/
-  labs/vite/          Laboratorio inicial, ya ejecutable
-  packages/dominio/  Tipos y funciones compartidas
-  plantillas/web/    Esqueleto de apps/web: se copia en el paso 15
-  apps/web/          Crear con Next.js en el paso 15
-  labs/signals/      Crear en el paso 23
-  wasm/              Crear en el paso 24
-  packages/estilos/  Sistema de tokens, pasos 30 a 36
-  tests/             Añadir durante el taller
-  docs/              Evidencias y decisiones
+  apps/web/           Aplicación principal Next.js (App Router) publicada en Vercel
+  packages/dominio/   Tipos, esquemas Zod y lógica pura compartida (incl. revisarEntrega.ts)
+  labs/vite/          Laboratorio inicial Vite + React + WebAssembly (pasos 1–14 y 24)
+  labs/signals/       Laboratorio aislado con Preact Signals (paso 23)
+  wasm/               Código fuente WebAssembly Text (potencia.wat)
+  scripts/            Prueba de humo Node.js (comprobarPublicacion.ts)
+  tests/              Pruebas unitarias/componentes (Vitest) y recorrido E2E (Playwright)
+  .github/workflows/  Pipeline CI (Calidad: verificar, verificar-web, verificar-signals)
+  docs/               Evidencias, despliegue, uso de IA y profesionalización
 ```
 
-No crees apps/web ni labs/signals con plantillas antes de ejecutar sus generadores. Después copia los archivos del paso. Los ZIP de avance incluyen un archivo actual y ejercicios aprobados; no sustituyen el repositorio local ni respaldan modificaciones hechas en VS Code.
+---
 
-## API v1 y v2
+## Decisiones técnicas clave
 
-El laboratorio Vite (pasos 1 a 14) usa el catálogo v1, de solo lectura, con VITE_API_URL en .env. La app Next.js (paso 15 en adelante) usa la v2, con sesión, equipos, asignaciones y GraphQL, configurada con NEXT_PUBLIC_NEXO_API en apps/web/.env.local. Los héroes son los mismos en las dos.
+- **Next.js App Router (`apps/web`):** permite renderizar `/catalogo` y `/heroes/[id]` en el servidor (SSR), manejar recargas directas sin 404 y usar archivos de convención (`loading.tsx`, `error.tsx`, `not-found.tsx`).
+- **Seguridad de sesión:** el token de autenticación se guarda únicamente en memoria (`React Context`), nunca en `localStorage` ni cookies, y se limpia automáticamente ante respuestas `401`. El rol (`operador` / `coordinador`) lo valida siempre el backend.
+- **Tipado estricto y validación en ejecución:** TypeScript en modo `strict: true` sin `any` ni `as` sobre respuestas externas; validación con Zod y type guards puros (`esEquipo`, `normalizarIds`).
+- **Caché pública aislada:** `cacheCatalogoPublico` solo almacena el catálogo público con deduplicación en vuelo y contador de versión (`version`) para descartar respuestas tardías tras `invalidar()`.
+- **CI/CD con 3 jobs paralelos:** `.github/workflows/ci.yml` valida raíz, `apps/web` y `labs/signals` con `npm ci` sin ignorar errores, y `main` exige los 3 checks antes de fusionar.
 
-## Cuenta coordinadora
+---
 
-Registra dos cuentas propias. Escribe a la docente desde tu correo institucional con el asunto «NEXO · cuenta coordinadora» y solo el alias de la segunda; nunca la clave. Detalle en /guias/nexo-api-estudiante.md.
+## Licencia y recursos
 
-## Antes de entregar
-
-- Publica apps/web en Vercel: /guias/nexo-publicar-estudiante.md
-- Ejecuta la prueba de recorrido (playwright.config.ts y tests/e2e/recorrido.spec.ts): /guias/nexo-prueba-recorrido.md
-- Revisa docs/evidencias-ejemplo.md antes de completar docs/evidencias.md.
-- Practica con el simulacro de sustentación de la página del reto.
-
-## Recursos
-
-Catálogo y arte original: https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1/catalogo
-Uso educativo en el reto NEXO.
-Guía: https://frontend-ucaldas-yanethm.fly.dev/modulo-6/reto-nexo#taller
+- **Código del proyecto:** uso educativo desarrollado para el reto NEXO (Universidad de Caldas).
+- **Dependencias open-source:** React, Next.js, Vite, TypeScript, Zod, Vitest, React Hook Form, Preact Signals y ESLint/Prettier se utilizan bajo sus respectivas licencias MIT/Apache-2.0.
+- **Catálogo, API docente y arte original:** proporcionados por la docente en `https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1/catalogo` y `/api/nexo/v2` exclusivamente para uso educativo en el reto NEXO.

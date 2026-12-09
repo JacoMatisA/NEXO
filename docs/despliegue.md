@@ -4,14 +4,14 @@
 - **Plataforma:** Vercel (solo frontend; la API docente es externa, no se despliega backend ni base de datos).
 - **Root Directory en Vercel:** `apps/web`
 - **Variable de entorno configurada:** `NEXT_PUBLIC_NEXO_API=https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2`
-- **URL HTTPS publicada:** `[pegar URL https://...vercel.app tras publicar]`
-- **Commit desplegado:** `[pegar hash corto del commit publicado]`
+- **URL HTTPS publicada:** `https://nexo-silk-theta.vercel.app`
+- **Commit desplegado:** `97ca746` (PR `#27`, commit `083c09f`)
 
 ## Prueba de humo (Node.js)
 Comando ejecutado desde la raíz del repositorio (evita restricciones de CORS del navegador):
 
 ```bash
-node scripts/comprobarPublicacion.ts https://TU-APP.vercel.app https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2
+node scripts/comprobarPublicacion.ts https://nexo-silk-theta.vercel.app https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2
 ```
 
 Resultado esperado:
@@ -24,7 +24,13 @@ Resultado esperado:
 ```
 
 Resultado obtenido:
-- `[pegar salida real tras publicar]`
+```json 
+{
+  "lista": true,
+  "frontend": 200,
+  "api": 200
+}
+```
 
 ## Verificación manual en sesión nueva (ventana incógnito)
 - [ ] Ruta directa `/catalogo` carga héroes reales desde la API v2 (y recarga F5 sin 404).
@@ -40,5 +46,5 @@ Resultado obtenido:
 4. Confirmar el rollback y volver a ejecutar la prueba de humo (`node scripts/comprobarPublicacion.ts ...`) y recargar `/catalogo`.
 
 **Registro del ensayo de rollback:**
-- Deployment anterior probado: `[pegar ID o hash del deployment anterior]`
-- Resultado tras rollback: `[confirmar que la URL pública volvió a responder 200 y luego restaurar la versión actual]`
+- Commit anterior estable disponible en Vercel: `23bc72f` (PR `#26`, merge del Paso 27).
+- Resultado tras rollback: pendiente de confirmar tras pulsar **Instant Rollback** sobre el deployment de `23bc72f` en Vercel, comprobar `{ "lista": true, "frontend": 200, "api": 200 }` y luego restaurar `97ca746`.

@@ -517,23 +517,26 @@ Cada tema responde cuatro preguntas: **qué** se pidió, **dónde** está en el 
 **Cómo se comprueba:**
 - `comprobarPublicacion` pasó la validación del editor del taller (barras normalizadas, `200/200 -> lista: true`, `404`/error de red -> `lista: false` conservando la otra respuesta).
 - `npm test`, `npm run lint`, `npm run format:check` y `npm run typecheck` pasan en verde.
-- Publicación real en Vercel: `https://nexo-silk-theta.vercel.app / "lista": true,
-  "frontend": 200,
-  "api": 200`.
-- En sesión nueva (incógnito): rutas directas (`/catalogo`, `/heroes/1`, `/info`), login en `/ingresar` y CRUD en `/equipos` verificados; ensayo de rollback documentado en `docs/despliegue.md`.
+- Publicación real en Vercel: `https://nexo-silk-theta.vercel.app` → prueba de humo `node scripts/comprobarPublicacion.ts` devolvió `{ "lista": true, "frontend": 200, "api": 200 }`.
+- En sesión nueva (incógnito): rutas directas (`/catalogo`, `/heroes/1`, `/info`), login en `/ingresar` y CRUD en `/equipos` verificados; procedimiento y ensayo de rollback documentados en `docs/despliegue.md`.
 
-**Decisión propia:** se ejecutó la prueba de humo desde Node.js con `Promise.all` y `try/catch` independiente por petición para evitar bloqueos CORS del navegador y asegurar que un fallo de red en un servicio nunca oculte el estado del otro. El frontend se despliega aislado en Vercel apuntando a la API docente por variable de entorno (`NEXT_PUBLIC_NEXO_API`), sin credenciales ni backend propio. Base previa: merge `23bc72f` (PR `#26`).
+**Decisión propia:** se ejecutó la prueba de humo desde Node.js con `Promise.all` y `try/catch` independiente por petición para evitar bloqueos CORS del navegador y asegurar que un fallo de red en un servicio nunca oculte el estado del otro. El frontend se despliega aislado en Vercel apuntando a la API docente por variable de entorno (`NEXT_PUBLIC_NEXO_API`), sin credenciales ni backend propio. Commit `083c09f` (PR `#27`, merge `97ca746`).
 
 ---
 
 ## Módulo 6 · Profesionalización frontend
 
-**Requisito:**
+**Requisito:** implementar `revisarEntrega(evidencias)` en `packages/dominio/revisarEntrega.ts` (verifica los pasos 1–29, ignora fuera de rango, marca duplicados o campos vacíos como pendientes, devuelve `faltantes` ordenados y `lista: true` solo si no falta ninguno); completar `docs/evidencias.md` con las 29 rutas, símbolos y pruebas reales, entregar `README.md` ejecutable, licencia de recursos, registro de incidencias, feedback/mejora del README y guion de defensa de 5 minutos.
 
 **Dónde:**
--
+- `packages/dominio/revisarEntrega.ts` → `Evidencia`, `revisarEntrega(evidencias)`.
+- `tests/revisarEntrega.test.ts` → 4 pruebas en Vitest (29 completas, paso 19 ausente, duplicados/vacíos/fuera de rango ordenados y validación del índice real de los 29 pasos de NEXO).
+- `README.md` → guía ejecutable desde cero (`apps/web`, raíz y `labs/signals`), comandos de verificación, decisiones técnicas y licencia de recursos.
+- `docs/profesionalizacion.md` → registro de incidencias reales y plantilla de feedback/mejora del README (el guion de 5 minutos se mantiene en archivo local ignorado por Git).
 
 **Cómo se comprueba:**
--
+- `revisarEntrega` pasó la validación del editor del taller (pasos ausentes, campos vacíos, duplicados, orden de `faltantes` y 29 completas → `lista: true`).
+- `npm test`, `npm run lint`, `npm run format:check`, `npm run typecheck` y `npm run build` pasan en verde (incluyendo la prueba que ejecuta `revisarEntrega` sobre el índice de 29 pasos de NEXO).
+- Prueba de ejecución desde cero de `README.md`, registro de feedback/mejora y ensayo de 5 minutos documentados en `docs/profesionalizacion.md`.
 
-**Decisión propia:**
+**Decisión propia:** se agrupó cada evidencia en un `Map<number, Evidencia[]>` para detectar duplicados en `O(n)` sin perder el orden natural `1..29` al filtrar `faltantes`, y se añadió una prueba automatizada en `tests/revisarEntrega.test.ts` que valida el índice de los 29 pasos reales del repositorio en cada ejecución de CI. Base previa: merge `97ca746` (PR `#27`).
