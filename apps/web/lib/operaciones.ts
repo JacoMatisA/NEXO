@@ -149,3 +149,21 @@ export async function actualizarAsignacion(
 export async function eliminarAsignacion(token: string, id: number): Promise<void> {
   return peticion<void>(`/asignaciones/${id}`, token, "DELETE");
 }
+
+export type EntradaMision = {
+  nombre: string;
+  lugarId: number;
+  presupuesto: number;
+  objetivo: number;
+  rolesRequeridos: string[];
+  riesgo?: string;
+  descripcion?: string;
+};
+
+export type MisionCreada = EntradaMision & {
+  id: number;
+};
+
+export async function crearMision(token: string, datos: EntradaMision): Promise<MisionCreada> {
+  return peticion<MisionCreada>("/misiones", token, "POST", datos);
+}

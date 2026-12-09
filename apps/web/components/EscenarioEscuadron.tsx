@@ -87,7 +87,7 @@ export function EscenarioEscuadron() {
           if (!heroe) {
             return (
               <div
-                key={indice}
+                key={`vacio-${indice}`}
                 style={{
                   minHeight: "180px",
                   border: "1px dashed rgba(244, 247, 245, 0.4)",
@@ -107,7 +107,7 @@ export function EscenarioEscuadron() {
 
           return (
             <article
-              key={heroe.id}
+              key={`heroe-${heroe.id}`}
               style={{
                 border: "1px solid rgba(244, 247, 245, 0.35)",
                 borderRadius: "8px",
