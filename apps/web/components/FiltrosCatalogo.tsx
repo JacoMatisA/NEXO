@@ -7,6 +7,7 @@ import { serializarFiltros } from "../../../packages/dominio/filtros";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { useEquipo } from "../context/equipo";
 import { cacheCatalogoPublico } from "../lib/cacheCatalogo";
+import styles from "./FiltrosCatalogo.module.css";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
 export function FiltrosCatalogo({ heroes: heroesIniciales }: { heroes?: Heroe[] }) {
@@ -71,11 +72,22 @@ export function FiltrosCatalogo({ heroes: heroesIniciales }: { heroes?: Heroe[] 
 
   return (
     <section aria-label="Filtros y listado del catálogo">
-      <div>
+      <div className={styles.encabezado}>
+        <div>
+          <p className="kicker">02 / El escuadrón</p>
+          <h2 style={{ margin: 0 }}>Arsenal de héroes</h2>
+        </div>
+        <p className={styles.meta}>
+          {visibles.length} / {heroes.length} agentes
+          {ultimaCargaMs !== null ? ` · ${ultimaCargaMs} ms` : ""}
+        </p>
+      </div>
+
+      <div className={styles.controles}>
         <input
           type="search"
           aria-label="Buscar héroe por nombre"
-          placeholder="Buscar héroe..."
+          placeholder="Buscar por nombre..."
           value={nombre}
           onChange={(e) => setNombre(e.target.value)}
         />
@@ -97,14 +109,29 @@ export function FiltrosCatalogo({ heroes: heroesIniciales }: { heroes?: Heroe[] 
           disabled={cargando}
         >
           {cargando ? "Actualizando…" : "Actualizar"}
-        </button>{" "}
+        </button>
         <a href={enlace}>Compartir filtros</a>
       </div>
 
-      <p>
-        {visibles.length} héroes disponibles
-        {ultimaCargaMs !== null ? ` · última lectura: ${ultimaCargaMs} ms` : ""}
-      </p>
+      <div className={styles.chips} role="group" aria-label="Filtrar rápido por rol">
+        <button
+          type="button"
+          className={`${styles.chip} ${rol === "" ? styles.chipActivo : ""}`}
+          onClick={() => setRol("")}
+        >
+          Todos
+        </button>
+        {rolesDisponibles.map((r) => (
+          <button
+            key={r}
+            type="button"
+            className={`${styles.chip} ${rol === r ? styles.chipActivo : ""}`}
+            onClick={() => setRol(r)}
+          >
+            {r}
+          </button>
+        ))}
+      </div>
 
       {cargando && <p role="status">Cargando catálogo…</p>}
       {error && (
@@ -119,14 +146,7 @@ export function FiltrosCatalogo({ heroes: heroesIniciales }: { heroes?: Heroe[] 
       {!cargando && visibles.length === 0 ? (
         <p>Sin héroes</p>
       ) : (
-        <div
-          className="catalogo"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
-            gap: "1rem",
-          }}
-        >
+        <div className={styles.grid}>
           {visibles.map((heroe) => {
             const seleccionada = ids.includes(heroe.id);
             return (

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { useEquipo } from "../context/equipo";
 import { cacheCatalogoPublico } from "../lib/cacheCatalogo";
+import styles from "./EscenarioEscuadron.module.css";
 
 const PUESTOS = [0, 1, 2, 3];
 
@@ -15,7 +16,6 @@ function estiloCuerpoCompleto(arte: NonNullable<Heroe["arte"]>) {
     backgroundImage: `url('${imagen}')`,
     backgroundSize: `${arte.columnas * 100}% ${arte.filas * 100}%`,
     backgroundPosition: `${x}% ${y}%`,
-    backgroundRepeat: "no-repeat",
   };
 }
 
@@ -41,104 +41,53 @@ export function EscenarioEscuadron() {
   const porId = new Map(heroes.map((h) => [h.id, h]));
 
   return (
-    <section
-      aria-label="Escenario del escuadrón"
-      style={{
-        margin: "1.25rem 0 1.75rem",
-        padding: "1.25rem",
-        borderRadius: "var(--radio-md, 8px)",
-        border: "1px solid var(--color-borde-fuerte, #6d897a)",
-        color: "#f4f7f5",
-        backgroundImage:
-          "linear-gradient(180deg, rgba(11, 20, 17, 0.72), rgba(11, 20, 17, 0.92)), url('https://frontend-ucaldas-yanethm.fly.dev/imagenes/nexo/ciudad-misiones.png')",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: "1rem",
-          flexWrap: "wrap",
-          marginBottom: "1rem",
-        }}
-      >
-        <h2 style={{ margin: 0 }}>Escenario del escuadrón ({ids.length} / 4)</h2>
-        {ids.length > 0 && (
-          <button type="button" onClick={() => despachar({ tipo: "vaciar" })}>
-            Vaciar escuadrón
-          </button>
-        )}
+    <section aria-label="Escenario del escuadrón" className={styles.escenario}>
+      <div className={styles.barraSuperior}>
+        <p className={styles.etiqueta}>Cuartel de operaciones</p>
+        <div className={styles.acciones}>
+          <span className={styles.etiqueta}>{ids.length}/4 unidades</span>
+          {ids.length > 0 && (
+            <button type="button" onClick={() => despachar({ tipo: "vaciar" })}>
+              Vaciar escuadrón
+            </button>
+          )}
+        </div>
       </div>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-          gap: "1rem",
-        }}
-      >
+      <div className={styles.plazas}>
         {PUESTOS.map((indice) => {
           const heroeId = ids[indice];
           const heroe = heroeId !== undefined ? porId.get(heroeId) : undefined;
 
           if (!heroe) {
             return (
-              <div
-                key={`vacio-${indice}`}
-                style={{
-                  minHeight: "180px",
-                  border: "1px dashed rgba(244, 247, 245, 0.4)",
-                  borderRadius: "8px",
-                  padding: "1rem",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  textAlign: "center",
-                  opacity: 0.8,
-                }}
-              >
-                Puesto #{indice + 1} disponible
+              <div key={`vacio-${indice}`} className={styles.plazaVacia}>
+                <span className={styles.circuloMas} aria-hidden="true">
+                  +
+                </span>
+                <span className={styles.metaHeroe}>Reclutar unidad</span>
+                <span className={styles.metaHeroe}>Plaza {indice + 1}</span>
+                <div className={styles.plataforma} aria-hidden="true" />
               </div>
             );
           }
 
           return (
-            <article
-              key={`heroe-${heroe.id}`}
-              style={{
-                border: "1px solid rgba(244, 247, 245, 0.35)",
-                borderRadius: "8px",
-                padding: "0.75rem",
-                background: "rgba(11, 20, 17, 0.55)",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "0.4rem",
-                textAlign: "center",
-              }}
-            >
+            <article key={`heroe-${heroe.id}`} className={styles.plazaActiva}>
               {heroe.arte && (
                 <div
                   role="img"
                   aria-label={`Cuerpo completo de ${heroe.nombre}`}
-                  style={{
-                    width: "96px",
-                    height: "120px",
-                    ...estiloCuerpoCompleto(heroe.arte),
-                  }}
+                  className={styles.figura}
+                  style={estiloCuerpoCompleto(heroe.arte)}
                 />
               )}
-              <strong>{heroe.nombre}</strong>
-              <span style={{ fontSize: "0.85rem" }}>
-                {heroe.rol} · {heroe.coste} créditos
+              <div className={styles.plataforma} aria-hidden="true" />
+              <strong className={styles.nombreHeroe}>{heroe.nombre}</strong>
+              <span className={styles.metaHeroe}>
+                {heroe.rol} · {heroe.coste} cr.
               </span>
-              <button
-                type="button"
-                onClick={() => despachar({ tipo: "retirar", id: heroe.id })}
-              >
+              <button type="button" onClick={() => despachar({ tipo: "retirar", id: heroe.id })}>
                 Retirar
               </button>
             </article>

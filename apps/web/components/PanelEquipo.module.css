@@ -1,0 +1,61 @@
+/* Panel lateral de planificación del equipo. Solo tokens CSS. */
+.panel {
+  background: var(--color-superficie-elevada);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  padding: var(--espacio-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  position: sticky;
+  top: var(--espacio-5);
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.estadoChip {
+  background: var(--color-superficie);
+  color: var(--color-acento);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-pildora);
+  padding: var(--espacio-1) var(--espacio-3);
+  font-size: var(--texto-xs);
+}
+
+.resumen {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  padding: var(--espacio-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  font-size: var(--texto-sm);
+}
+
+.resumen p {
+  margin: 0;
+}
+
+.alertaTexto {
+  color: var(--color-texto-peligro);
+  font-weight: 600;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.filaIntegrante {
+  display: flex;
+  gap: var(--espacio-2);
+  align-items: center;
+  margin-bottom: var(--espacio-2);
+}
