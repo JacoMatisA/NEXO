@@ -1,11 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
+import type { Mision } from "../../../../packages/dominio/tipos";
 import { useSesion } from "../../context/sesion";
+import { cargarCatalogoServidor } from "../../lib/catalogoServidor";
+import { API_NEXO } from "../../lib/config";
 import { crearMision, type MisionCreada } from "../../lib/operaciones";
 import { clasificarErrorApi } from "../../lib/respuestaEquipo";
+
+// Las misiones 1 a 6 son las predeterminadas; a partir de 7 son creadas por coordinación.
+const ULTIMA_MISION_BASE = 6;
 
 const LUGARES_DISPONIBLES = [
   { id: 1, nombre: "Puerto Cristal" },
@@ -34,7 +40,32 @@ const misionSchema = z.object({
     .refine((roles) => new Set(roles).size === roles.length, "Los roles no deben repetirse"),
 });
 
-type ErroresCampo = Partial<Record<"nombre" | "lugarId" | "presupuesto" | "objetivo" | "rolesRequeridos", string>>;
+type ErroresCampo = Partial<
+  Record<"nombre" | "lugarId" | "presupuesto" | "objetivo" | "rolesRequeridos", string>
+>;
+
+function extraerMisiones(datos: unknown): Mision[] {
+  if (typeof datos !== "object" || datos === null || !("misiones" in datos)) return [];
+  const lista = (datos as { misiones?: unknown }).misiones;
+  if (!Array.isArray(lista)) return [];
+
+  const resultado: Mision[] = [];
+  for (const item of lista) {
+    if (typeof item !== "object" || item === null) continue;
+    const reg = item as Record<string, unknown>;
+    if (typeof reg.id !== "number" || typeof reg.nombre !== "string") continue;
+    resultado.push({
+      id: reg.id,
+      nombre: reg.nombre,
+      presupuesto: typeof reg.presupuesto === "number" ? reg.presupuesto : 0,
+      objetivo: typeof reg.objetivo === "number" ? reg.objetivo : 0,
+      rolesRequeridos: Array.isArray(reg.rolesRequeridos)
+        ? reg.rolesRequeridos.filter((r): r is string => typeof r === "string")
+        : [],
+    });
+  }
+  return resultado;
+}
 
 // Vista de coordinación. La cabecera solo enlaza aquí si el rol es coordinador, pero
 // la API verifica el permiso: un operador que entre por la URL recibe 403.
@@ -50,6 +81,35 @@ export default function Coordinacion() {
   const [errorServidor, setErrorServidor] = useState("");
   const [accesoDenegado, setAccesoDenegado] = useState(false);
   const [misionCreada, setMisionCreada] = useState<MisionCreada | null>(null);
+
+  // Lista completa de misiones traída desde la API
+  const [misiones, setMisiones] = useState<Mision[]>([]);
+  const [cargandoMisiones, setCargandoMisiones] = useState(true);
+  const [errorMisiones, setErrorMisiones] = useState("");
+
+  useEffect(() => {
+    let activo = true;
+    cargarCatalogoServidor(API_NEXO)
+      .then((datos) => {
+        if (!activo) return;
+        setMisiones(extraerMisiones(datos));
+        setErrorMisiones("");
+      })
+      .catch((err: unknown) => {
+        if (!activo) return;
+        setErrorMisiones(err instanceof Error ? err.message : String(err));
+      })
+      .finally(() => {
+        if (activo) setCargandoMisiones(false);
+      });
+    return () => {
+      activo = false;
+    };
+  }, []);
+  
+  const misionesBase = misiones.filter((mision) => mision.id <= ULTIMA_MISION_BASE);
+  const misionesCoordinador = misiones.filter((mision) => mision.id > ULTIMA_MISION_BASE);
+  const misionesVisibles = misionesCoordinador;
 
   function alternarRol(rol: string) {
     setRolesSeleccionados((actuales) =>
@@ -94,6 +154,16 @@ export default function Coordinacion() {
       const creada = await crearMision(sesion.token, validacion.data);
       setMisionCreada(creada);
       setNombre("");
+      setMisiones((actuales) => [
+        ...actuales,
+        {
+          id: creada.id,
+          nombre: creada.nombre,
+          presupuesto: creada.presupuesto,
+          objetivo: creada.objetivo,
+          rolesRequeridos: creada.rolesRequeridos,
+        },
+      ]);
     } catch (err: unknown) {
       const clasificado = clasificarErrorApi(err);
       if (clasificado.tipo === "http" && clasificado.status === 401) {
@@ -200,7 +270,10 @@ export default function Coordinacion() {
         <fieldset>
           <legend>Roles requeridos (sin repetir)</legend>
           {ROLES_DISPONIBLES.map((rol) => (
-            <label key={rol} style={{ display: "inline-flex", gap: "0.35rem", marginRight: "1rem" }}>
+            <label
+              key={rol}
+              style={{ display: "inline-flex", gap: "0.35rem", marginRight: "1rem" }}
+            >
               <input
                 type="checkbox"
                 checked={rolesSeleccionados.includes(rol)}
@@ -228,13 +301,48 @@ export default function Coordinacion() {
       {misionCreada && (
         <div role="status">
           <p>
-            Misión publicada: <strong>#{misionCreada.id} · {misionCreada.nombre}</strong> (presupuesto{" "}
-            {misionCreada.presupuesto}, objetivo {misionCreada.objetivo}, roles:{" "}
+            Misión publicada:{" "}
+            <strong>
+              #{misionCreada.id} · {misionCreada.nombre}
+            </strong>{" "}
+            (presupuesto {misionCreada.presupuesto}, objetivo {misionCreada.objetivo}, roles:{" "}
             {misionCreada.rolesRequeridos.join(", ")}).
           </p>
           <Link href="/">Ver en campaña</Link>
         </div>
       )}
+
+      <section aria-labelledby="titulo-misiones-coordinador" style={{ marginTop: "2.5rem" }}>
+        <p className="kicker">Misiones registradas</p>
+        <h2 id="titulo-misiones-coordinador">
+          Misiones de coordinación ({misionesVisibles.length} creadas · {misionesBase.length}{" "}
+          predeterminadas)
+        </h2>
+
+        {cargandoMisiones && <p role="status">Cargando misiones…</p>}
+        {errorMisiones && (
+          <div role="alert">
+            <p>{errorMisiones}</p>
+          </div>
+        )}
+
+        {!cargandoMisiones && misionesVisibles.length === 0 ? (
+          <p>Aún no hay misiones creadas desde coordinación.</p>
+        ) : (
+          <ul>
+            {misionesVisibles.map((mision) => (
+              <li key={mision.id} className="superficie" style={{ marginBottom: "0.75rem" }}>
+                <strong>
+                  #{mision.id} · {mision.nombre}
+                </strong>{" "}
+                · Presupuesto: {mision.presupuesto} créditos · Potencia mínima: {mision.objetivo}{" "}
+                pts · Roles: {mision.rolesRequeridos.join(", ") || "Libre"}{" "}
+                <Link href={`/formacion/${mision.id}`}>Abrir formación ↗</Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </main>
   );
 }

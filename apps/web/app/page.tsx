@@ -7,9 +7,6 @@ import styles from "./Campana.module.css";
 
 export const dynamic = "force-dynamic";
 
-// Las misiones 1 a 6 son las predeterminadas del catálogo; las demás se crearon desde /coordinacion.
-const ULTIMA_MISION_BASE = 6;
-
 type MisionCatalogo = {
   id: number;
   nombre: string;
@@ -142,9 +139,7 @@ function TarjetaMision({
 export default async function Campana() {
   const catalogo = await cargarCatalogoServidor(API_NEXO);
   const { misiones, lugares, totalHeroes } = leerDatosCampana(catalogo);
-  const misionesBase = misiones.filter((m) => m.id <= ULTIMA_MISION_BASE);
-  const misionesCoordinador = misiones.filter((m) => m.id > ULTIMA_MISION_BASE);
-  const primeraMisionId = misionesBase[0]?.id ?? misiones[0]?.id ?? 1;
+  const primeraMisionId = misiones[0]?.id ?? 1;
 
   return (
     <main className="pagina">
@@ -198,11 +193,11 @@ export default async function Campana() {
           </p>
         </div>
 
-        {misionesBase.length === 0 ? (
+        {misiones.length === 0 ? (
           <p>No hay misiones disponibles en este momento.</p>
         ) : (
           <div className={styles.gridMisiones}>
-            {misionesBase.map((mision) => (
+            {misiones.map((mision) => (
               <TarjetaMision
                 key={mision.id}
                 mision={mision}
@@ -212,30 +207,6 @@ export default async function Campana() {
           </div>
         )}
       </section>
-
-      {misionesCoordinador.length > 0 && (
-        <section className={styles.seccionMisiones} aria-labelledby="titulo-misiones-coordinacion">
-          <div className={styles.cabeceraSeccion}>
-            <div>
-              <p className="kicker">02 / Coordinación</p>
-              <h2 id="titulo-misiones-coordinacion">Misiones publicadas por coordinación</h2>
-            </div>
-            <p className={styles.notaSeccion}>
-              Operaciones adicionales creadas desde el panel de coordinación.
-            </p>
-          </div>
-          <div className={styles.gridMisiones}>
-            {misionesCoordinador.map((mision) => (
-              <TarjetaMision
-                key={mision.id}
-                mision={mision}
-                nombreLugar={mision.lugarId ? lugares.get(mision.lugarId) : undefined}
-                esCoordinacion
-              />
-            ))}
-          </div>
-        </section>
-      )}
     </main>
   );
 }

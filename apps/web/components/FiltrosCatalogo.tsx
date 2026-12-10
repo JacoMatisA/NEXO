@@ -17,6 +17,7 @@ export function FiltrosCatalogo({ heroes: heroesIniciales }: { heroes?: Heroe[] 
   const [cargando, setCargando] = useState(!heroesIniciales);
   const [error, setError] = useState("");
   const [ultimaCargaMs, setUltimaCargaMs] = useState<number | null>(null);
+  // Estado de filtros (inicializado desde la URL)
   const [nombre, setNombre] = useState(() => searchParams.get("nombre") ?? "");
   const [rol, setRol] = useState(() => searchParams.get("rol") ?? "");
 
@@ -62,6 +63,7 @@ export function FiltrosCatalogo({ heroes: heroesIniciales }: { heroes?: Heroe[] 
     };
   }, [heroesIniciales]);
 
+  // Filtrado y URL compartible
   const rolesDisponibles = [...new Set(heroes.map((h) => h.rol))];
   const visibles = filtrarHeroes(heroes, nombre).filter(
     (h) => !rol || h.rol.toLocaleLowerCase() === rol.toLocaleLowerCase()
@@ -83,6 +85,7 @@ export function FiltrosCatalogo({ heroes: heroesIniciales }: { heroes?: Heroe[] 
         </p>
       </div>
 
+      {/* Barra de búsqueda y select de rol */}
       <div className={styles.controles}>
         <input
           type="search"
@@ -113,6 +116,7 @@ export function FiltrosCatalogo({ heroes: heroesIniciales }: { heroes?: Heroe[] 
         <a href={enlace}>Compartir filtros</a>
       </div>
 
+      {/* Botones rápidos por rol */}
       <div className={styles.chips} role="group" aria-label="Filtrar rápido por rol">
         <button
           type="button"
@@ -142,7 +146,7 @@ export function FiltrosCatalogo({ heroes: heroesIniciales }: { heroes?: Heroe[] 
           </button>
         </div>
       )}
-
+      {/* Listado de tarjetas */}
       {!cargando && visibles.length === 0 ? (
         <p>Sin héroes</p>
       ) : (
