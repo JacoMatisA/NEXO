@@ -9,7 +9,7 @@ export function resumirEquipo(equipo: Heroe[]) {
       0
     )
   );
-  const roles = [...new Set(equipo.map((heroe) => heroe.rol))];
+  const roles = [...new Set(equipo.map((heroe) => heroe.rol))]; //elimina duplicados
 
   return { coste, potencia, roles };
 }

@@ -17,7 +17,7 @@ async function cargarTodosLosHeroes(): Promise<Heroe[]> {
   return heroes;
 }
 
-// Catálogo completo. Componente de servidor (SSR): recorre las páginas con obtenerHeroes
+// Catálogo completo. Componente de servidor (SSR): recorre las páginas con o/tenerHeroes
 // y pasa los héroes al componente cliente para filtrar.
 export default async function Catalogo() {
   const heroes = await cargarTodosLosHeroes();

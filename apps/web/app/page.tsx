@@ -7,6 +7,9 @@ import styles from "./Campana.module.css";
 
 export const dynamic = "force-dynamic";
 
+// Las misiones 1 a 6 son las predeterminadas del catálogo; las demás se crearon desde /coordinacion.
+const ULTIMA_MISION_BASE = 6;
+
 type MisionCatalogo = {
   id: number;
   nombre: string;
@@ -69,11 +72,79 @@ function leerDatosCampana(datos: unknown): {
   return { misiones, lugares, totalHeroes };
 }
 
+function TarjetaMision({
+  mision,
+  nombreLugar,
+  esCoordinacion,
+}: {
+  mision: MisionCatalogo;
+  nombreLugar?: string;
+  esCoordinacion?: boolean;
+}) {
+  const codigo = String(mision.id).padStart(2, "0");
+  return (
+    <article className={styles.tarjetaMision}>
+      <div className={styles.bannerMision}>
+        {mision.riesgo ? (
+          <span className={styles.chipRiesgo}>Riesgo {mision.riesgo.toLowerCase()}</span>
+        ) : esCoordinacion ? (
+          <span className={styles.chipRiesgo}>Coordinación</span>
+        ) : null}
+        {nombreLugar && <span className={styles.chipRiesgo}>{nombreLugar}</span>}
+      </div>
+
+      <div className={styles.cuerpoMision}>
+        <div>
+          <p className={styles.codigoMision}>Operación {codigo}</p>
+          <h3 className={styles.tituloMision}>{mision.nombre}</h3>
+        </div>
+
+        {mision.descripcion && <p className={styles.descripcionMision}>{mision.descripcion}</p>}
+
+        <div className={styles.metricasMision}>
+          <div>
+            <span className={styles.metricaValor}>2–4</span>
+            <span className={styles.metricaEtiqueta}>héroes</span>
+          </div>
+          <div>
+            <span className={styles.metricaValor}>{mision.presupuesto}</span>
+            <span className={styles.metricaEtiqueta}>créditos máx.</span>
+          </div>
+          <div>
+            <span className={styles.metricaValor}>{mision.objetivo}</span>
+            <span className={styles.metricaEtiqueta}>potencia mín.</span>
+          </div>
+        </div>
+
+        <div className={styles.filaRoles}>
+          <span>Necesitas</span>
+          {mision.rolesRequeridos.length > 0 ? (
+            mision.rolesRequeridos.map((rol) => (
+              <span key={rol} className={styles.chipRol}>
+                {rol}
+              </span>
+            ))
+          ) : (
+            <span className={styles.chipRol}>Libre</span>
+          )}
+        </div>
+
+        <Link href={`/formacion/${mision.id}`} className={styles.enlaceMision}>
+          <span>Ver briefing y formar equipo</span>
+          <span aria-hidden="true">↗</span>
+        </Link>
+      </div>
+    </article>
+  );
+}
+
 // Campaña: portada y tarjetas de misión cargadas en el servidor.
 export default async function Campana() {
   const catalogo = await cargarCatalogoServidor(API_NEXO);
   const { misiones, lugares, totalHeroes } = leerDatosCampana(catalogo);
-  const primeraMisionId = misiones[0]?.id ?? 1;
+  const misionesBase = misiones.filter((m) => m.id <= ULTIMA_MISION_BASE);
+  const misionesCoordinador = misiones.filter((m) => m.id > ULTIMA_MISION_BASE);
+  const primeraMisionId = misionesBase[0]?.id ?? misiones[0]?.id ?? 1;
 
   return (
     <main className="pagina">
@@ -127,71 +198,44 @@ export default async function Campana() {
           </p>
         </div>
 
-        {misiones.length === 0 ? (
+        {misionesBase.length === 0 ? (
           <p>No hay misiones disponibles en este momento.</p>
         ) : (
           <div className={styles.gridMisiones}>
-            {misiones.map((mision) => {
-              const nombreLugar = mision.lugarId ? lugares.get(mision.lugarId) : undefined;
-              const codigo = String(mision.id).padStart(2, "0");
-              return (
-                <article key={mision.id} className={styles.tarjetaMision}>
-                  <div className={styles.bannerMision}>
-                    {mision.riesgo && (
-                      <span className={styles.chipRiesgo}>Riesgo {mision.riesgo.toLowerCase()}</span>
-                    )}
-                    {nombreLugar && <span className={styles.chipRiesgo}>{nombreLugar}</span>}
-                  </div>
-
-                  <div className={styles.cuerpoMision}>
-                    <div>
-                      <p className={styles.codigoMision}>Operación {codigo}</p>
-                      <h3 className={styles.tituloMision}>{mision.nombre}</h3>
-                    </div>
-
-                    {mision.descripcion && (
-                      <p className={styles.descripcionMision}>{mision.descripcion}</p>
-                    )}
-
-                    <div className={styles.metricasMision}>
-                      <div>
-                        <span className={styles.metricaValor}>2–4</span>
-                        <span className={styles.metricaEtiqueta}>héroes</span>
-                      </div>
-                      <div>
-                        <span className={styles.metricaValor}>{mision.presupuesto}</span>
-                        <span className={styles.metricaEtiqueta}>créditos máx.</span>
-                      </div>
-                      <div>
-                        <span className={styles.metricaValor}>{mision.objetivo}</span>
-                        <span className={styles.metricaEtiqueta}>potencia mín.</span>
-                      </div>
-                    </div>
-
-                    <div className={styles.filaRoles}>
-                      <span>Necesitas</span>
-                      {mision.rolesRequeridos.length > 0 ? (
-                        mision.rolesRequeridos.map((rol) => (
-                          <span key={rol} className={styles.chipRol}>
-                            {rol}
-                          </span>
-                        ))
-                      ) : (
-                        <span className={styles.chipRol}>Libre</span>
-                      )}
-                    </div>
-
-                    <Link href={`/formacion/${mision.id}`} className={styles.enlaceMision}>
-                      <span>Ver briefing y formar equipo</span>
-                      <span aria-hidden="true">↗</span>
-                    </Link>
-                  </div>
-                </article>
-              );
-            })}
+            {misionesBase.map((mision) => (
+              <TarjetaMision
+                key={mision.id}
+                mision={mision}
+                nombreLugar={mision.lugarId ? lugares.get(mision.lugarId) : undefined}
+              />
+            ))}
           </div>
         )}
       </section>
+
+      {misionesCoordinador.length > 0 && (
+        <section className={styles.seccionMisiones} aria-labelledby="titulo-misiones-coordinacion">
+          <div className={styles.cabeceraSeccion}>
+            <div>
+              <p className="kicker">02 / Coordinación</p>
+              <h2 id="titulo-misiones-coordinacion">Misiones publicadas por coordinación</h2>
+            </div>
+            <p className={styles.notaSeccion}>
+              Operaciones adicionales creadas desde el panel de coordinación.
+            </p>
+          </div>
+          <div className={styles.gridMisiones}>
+            {misionesCoordinador.map((mision) => (
+              <TarjetaMision
+                key={mision.id}
+                mision={mision}
+                nombreLugar={mision.lugarId ? lugares.get(mision.lugarId) : undefined}
+                esCoordinacion
+              />
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 }
