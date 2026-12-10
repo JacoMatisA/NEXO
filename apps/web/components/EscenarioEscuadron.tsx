@@ -5,6 +5,7 @@ import type { Heroe } from "../../../packages/dominio/tipos";
 import { useEquipo } from "../context/equipo";
 import { cacheCatalogoPublico } from "../lib/cacheCatalogo";
 import styles from "./EscenarioEscuadron.module.css";
+import { resumirEquipo } from "../../../packages/dominio/resumir";
 
 const PUESTOS = [0, 1, 2, 3];
 
@@ -40,12 +41,17 @@ export function EscenarioEscuadron() {
 
   const porId = new Map(heroes.map((h) => [h.id, h]));
 
+const reclutados = ids
+       .map((id) => porId.get(id))
+       .filter((h): h is Heroe => Boolean(h));
+     const { coste } = resumirEquipo(reclutados);
+
   return (
     <section aria-label="Escenario del escuadrón" className={styles.escenario}>
       <div className={styles.barraSuperior}>
         <p className={styles.etiqueta}>Cuartel de operaciones</p>
         <div className={styles.acciones}>
-          <span className={styles.etiqueta}>{ids.length}/4 unidades</span>
+          <span className={styles.etiqueta}>{ids.length}/4 unidades · Coste total: {coste} créditos</span>
           {ids.length > 0 && (
             <button type="button" onClick={() => despachar({ tipo: "vaciar" })}>
               Vaciar escuadrón

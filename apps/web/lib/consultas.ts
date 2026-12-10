@@ -49,7 +49,7 @@ async function ejecutarGraphQL<T>(
     body: JSON.stringify({ query, variables }),
   });
 
-  if (!response.ok) {
+  if (!response.ok) { //manejo de errores GraphQL
     let mensaje = `Error HTTP ${response.status}`;
     try {
       const cuerpo = (await response.json()) as RespuestaGraphQL<T>;

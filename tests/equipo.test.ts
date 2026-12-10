@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { equipoReducer } from "../packages/dominio/equipoReducer";
 import { probarReducer } from "./equipo.contrato";
-
+//npx vitest run equipo.test.ts
 describe("equipoReducer", () => {
   it("añade IDs sin mutar el estado original", () => {
-    const inicial = Object.freeze([1]) as number[];
+    const inicial = Object.freeze([1]) as number[]; //[1] define el estado original del array
     const siguiente = equipoReducer(inicial, { tipo: "añadir", id: 2 });
     expect(siguiente).toEqual([1, 2]);
     expect(inicial).toEqual([1]);
